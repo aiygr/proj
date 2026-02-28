@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuizMaster Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Root ── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f2f4fb;--bg2:#fff;--bg3:#eaecf6;--border:#dde1f0;
+  --text:#111827;--text2:#374151;--text3:#8892b0;
+  --accent:#4f46e5;--accent2:#818cf8;--accent-bg:#eef2ff;
+  --green:#059669;--green-bg:#d1fae5;
+  --red:#dc2626;--red-bg:#fee2e2;
+  --gold:#d97706;--gold-bg:#fef3c7;--gold-border:#fcd34d;
+  --radius:18px;--radius-sm:12px;--radius-xs:8px;
+  --shadow:0 1px 8px rgba(79,70,229,.08),0 2px 16px rgba(0,0,0,.04);
+  --shadow-md:0 4px 24px rgba(79,70,229,.13),0 2px 8px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 48px rgba(79,70,229,.18);
+  /* Font stack with system fallbacks so UI never shows wrong font */
+  --font-head:'Sora','Segoe UI',system-ui,sans-serif;
+  --font-body:'Nunito','Segoe UI',system-ui,sans-serif;
+}
+
+/* Apply fonts only after they load to avoid FOUT */
+body{font-family:var(--font-body);font-size:15px}
+h1,h2,h3,.fw9,.sec-label,.btn,.back-btn,.nav-logo,.stat-tile .sv,
+.quiz-q-text,.grade-num,.profile-lv{font-family:var(--font-head)}
+
+html,body{min-height:100%;background:var(--bg);color:var(--text)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes confetti-fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes levelUp{0%{transform:scale(0) rotate(-15deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:scale(1)}}
+@keyframes slideRight{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+@keyframes achPop{0%{transform:scale(.4) translateY(40px);opacity:0}65%{transform:scale(1.05) translateY(-5px);opacity:1}100%{transform:scale(1) translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+.screen{display:none}.screen.active{display:block}
+.fade-up{animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both}
+
+/* ── Base Components ── */
+.card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card-sm{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;box-shadow:var(--shadow)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 22px;
+  border-radius:var(--radius-sm);border:none;cursor:pointer;font-size:14px;font-weight:700;
+  font-family:var(--font-head);transition:all .16s;outline:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(79,70,229,.3)}
+.btn-primary:hover{background:#4338ca;transform:translateY(-1px);box-shadow:0 5px 18px rgba(79,70,229,.35)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--border);transform:translateY(-1px)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1.5px solid #fca5a5}
+.btn-danger:hover{background:#fecaca}
+
+.xp-track{height:8px;background:var(--bg3);border-radius:20px;overflow:hidden}
+.xp-fill{height:100%;border-radius:20px;transition:width .8s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+.xp-fill::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  background-size:200% 100%;animation:shimmer 2.5s infinite}
+
+.sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sec-hd::before{content:'';display:block;width:3px;height:16px;border-radius:3px;background:var(--accent)}
+.sec-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3)}
+
+.stat-tile{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:16px 10px;text-align:center;transition:transform .15s}
+.stat-tile:hover{transform:translateY(-2px)}
+.stat-tile .si{font-size:26px}.stat-tile .sv{font-size:24px;font-weight:900;color:var(--text);line-height:1.1;margin-top:4px}
+.stat-tile .sl{font-size:11px;color:var(--text3);margin-top:3px;font-weight:600}
+
+/* ── Toast ── */
+#toast{position:fixed;top:18px;right:18px;z-index:9999;pointer-events:none;display:flex;flex-direction:column;gap:7px}
+.toast-item{padding:11px 18px;border-radius:12px;font-size:14px;font-weight:700;
+  animation:slideRight .28s ease both;border:1.5px solid;max-width:270px;
+  box-shadow:var(--shadow-md);backdrop-filter:blur(8px)}
+
+/* ── Overlays ── */
+#levelup-overlay{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;
+  align-items:center;justify-content:center;background:rgba(242,244,251,.96);backdrop-filter:blur(12px)}
+#levelup-overlay.show{display:flex;animation:fadeIn .3s ease}
+#ach-overlay{position:fixed;inset:0;z-index:10001;display:none;align-items:flex-end;
+  justify-content:center;padding-bottom:36px;pointer-events:none}
+#ach-overlay.show{display:flex}
+.ach-popup{animation:achPop .5s cubic-bezier(.22,1,.36,1) forwards}
+
+/* ── Layouts ── */
+.home-wrap{min-height:100vh;background:var(--bg);padding:24px}
+.home-inner{max-width:1200px;margin:0 auto}
+.nav-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.nav-logo{font-size:20px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:8px;font-family:var(--font-head)}
+.nav-logo span{font-size:24px}
+.home-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:720px){.home-cols{grid-template-columns:1fr}}
+.home-left,.home-right{display:flex;flex-direction:column;gap:16px}
+
+.profile-hero{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 60%,#a855f7 100%);
+  border-radius:var(--radius);padding:24px 28px;color:#fff;margin-bottom:22px;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-md)}
+.profile-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(255,255,255,.07);border-radius:50%}
+.profile-hero::after{content:'';position:absolute;bottom:-60px;right:100px;width:160px;height:160px;background:rgba(255,255,255,.05);border-radius:50%}
+
+/* ── Subject grid ── */
+.sub-btn{padding:16px 8px 20px;border-radius:var(--radius-sm);text-align:center;cursor:pointer;position:relative;
+  transition:all .18s;border:2px solid var(--border);background:var(--bg2);box-shadow:var(--shadow)}
+.sub-btn:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.sub-btn .si{font-size:26px;line-height:1;margin-bottom:6px}
+.sub-btn .sn{font-size:11px;font-weight:800;line-height:1.2;font-family:var(--font-head)}
+.sub-btn .sa{font-size:10px;font-weight:700;position:absolute;bottom:5px;left:0;right:0;text-align:center}
+
+/* ── Grade grid ── */
+.grade-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;max-width:660px;margin:0 auto}
+@media(max-width:620px){.grade-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* ── Combined Progress + Daily card ── */
+.progress-daily-card{background:var(--bg2);border:1.5px solid var(--gold-border);
+  border-radius:var(--radius);padding:18px;
+  background:linear-gradient(135deg,#fffbeb 0%,#fff 70%);
+  box-shadow:var(--shadow)}
+
+.week-bars{display:flex;gap:6px;align-items:flex-end;padding:6px 0 8px}
+.week-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.week-bar{width:100%;border-radius:7px;display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:3px;transition:height .4s ease}
+.week-bar-lbl{font-size:10px;font-weight:600}
+
+.day-row{display:flex;gap:5px;margin-bottom:10px}
+.day-bubble{flex:1;text-align:center}
+.day-pip{width:100%;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:800;margin-bottom:4px;
+  transition:all .2s;border:2px solid}
+.day-pip-lbl{font-size:9px;font-weight:600}
+
+/* ── Quiz ── */
+.quiz-wrap{min-height:100vh;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:18px}
+.quiz-inner{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px}
+.opt-btn{width:100%;padding:16px 18px;border-radius:var(--radius-sm);border:2px solid var(--border);
+  background:var(--bg2);color:var(--text);cursor:pointer;font-size:15px;font-weight:600;
+  text-align:left;display:flex;align-items:center;gap:12px;transition:all .14s;outline:none;box-shadow:var(--shadow)}
+.opt-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-bg);transform:translateX(4px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn .ol{min-width:32px;height:32px;border-radius:var(--radius-xs);display:flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;font-family:var(--font-head)}
+.opt-btn.correct{background:var(--green-bg);border-color:#22c55e;color:var(--green)}
+.opt-btn.wrong{background:var(--red-bg);border-color:#f87171;color:var(--red)}
+.opt-btn.dim{color:var(--text3);border-color:var(--border);background:var(--bg3)}
+
+/* ── Result ── */
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.result-grid{grid-template-columns:1fr}}
+
+/* ── History ── */
+.hist-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg3);
+  border-radius:var(--radius-sm);border:1.5px solid var(--border);transition:all .14s}
+.hist-item:hover{background:var(--border);transform:translateX(2px)}
+
+/* ── Back btn ── */
+.back-btn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;
+  display:flex;align-items:center;gap:6px;font-weight:700;font-family:var(--font-head);
+  padding:0;margin-bottom:20px;transition:gap .15s}
+.back-btn:hover{gap:10px}
+
+/* ── Achievement grid ── */
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:600px){.ach-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="confetti-container" style="position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden"></div>
+  <div id="toast"></div>
+
+  <div id="levelup-overlay">
+    <div id="levelup-content" style="text-align:center;animation:levelUp .55s cubic-bezier(.22,1,.36,1)"></div>
+  </div>
+  <div id="ach-overlay">
+    <div id="ach-popup-content" class="ach-popup"></div>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen">
+    <div class="home-wrap">
+      <div class="home-inner fade-up">
+        <div class="nav-bar">
+          <div class="nav-logo"><span>🧠</span>QuizMaster Pro</div>
+
+        </div>
+        <div id="home-profile"></div>
+        <div class="home-cols">
+          <div class="home-left">
+            <div class="card" style="padding:18px">
+              <div class="sec-hd"><span class="sec-label">Chọn Môn Học</span></div>
+              <div id="subjects-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+            </div>
+            <!-- Combined weekly + daily -->
+            <div id="home-progress-daily"></div>
+            <div id="home-ach-bar"></div>
+          </div>
+          <div class="home-right">
+            <div id="home-weakness"></div>
+            <div id="home-history"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRADE -->
+  <div id="screen-grade" class="screen">
+    <div style="min-height:100vh;background:var(--bg);padding:24px">
+      <div style="max-width:680px;margin:0 auto" class="fade-up">
+        <button class="back-btn" onclick="showScreen('home')">← Quay Lại</button>
+        <div id="grade-header" style="text-align:center;margin-bottom:28px"></div>
+        <div id="grades-grid" class="grade-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-wrap">
+      <div class="quiz-inner">
+        <div id="quiz-header"></div>
+        <div id="quiz-mini-profile"></div>
+        <div id="quiz-question" class="card" style="min-height:100px;display:flex;align-items:center;font-size:18px;font-weight:700;line-height:1.65;color:var(--text)"></div>
+        <div id="quiz-options" style="display:flex;flex-direction:column;gap:9px"></div>
+        <div id="quiz-feedback" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div style="min-height:100vh;background:var(--bg);padding:24px">
+      <div class="fade-up" style="max-width:900px;margin:0 auto">
+        <div class="result-grid">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div id="result-xp-card"></div>
+            <div id="result-grade-card"></div>
+            <div id="result-actions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div id="result-weakness"></div>
+            <div id="result-review" class="card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="screen-profile" class="screen">
+    <div style="min-height:100vh;background:var(--bg);padding:24px">
+      <div style="max-width:700px;margin:0 auto" class="fade-up">
+        <button class="back-btn" onclick="showScreen('home')">← Quay Lại</button>
+        <div id="profile-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div id="screen-achievements" class="screen">
+    <div style="min-height:100vh;background:var(--bg);padding:24px">
+      <div style="max-width:900px;margin:0 auto" class="fade-up">
+        <button class="back-btn" onclick="showScreen('home')">← Quay Lại</button>
+        <div id="achievements-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════ CONSTANTS ══════ */
+const SUBJECTS=[
+  {id:"toan",name:"Toán",icon:"📐",color:"#2563eb",bg:"#fff",border:"#bfdbfe"},
+  {id:"tienganh",name:"Tiếng Anh",icon:"🌐",color:"#7c3aed",bg:"#fff",border:"#ddd6fe"},
+  {id:"lichsu",name:"Lịch Sử",icon:"🏛",color:"#b45309",bg:"#fff",border:"#fde68a"},
+  {id:"dialy",name:"Địa Lý",icon:"🌍",color:"#059669",bg:"#fff",border:"#a7f3d0"},
+  {id:"vatly",name:"Vật Lý",icon:"⚡",color:"#0891b2",bg:"#fff",border:"#a5f3fc"},
+  {id:"sinhhoc",name:"Sinh Học",icon:"🌿",color:"#16a34a",bg:"#fff",border:"#bbf7d0"},
+  {id:"hoahoc",name:"Hoá Học",icon:"🧪",color:"#e11d48",bg:"#fff",border:"#fecdd3"},
+  {id:"tinhoc",name:"Tin Học",icon:"💻",color:"#6d28d9",bg:"#fff",border:"#e9d5ff"},
+];
+const GRADES=[6,7,8,9,10,11,12];
+const TIMER_SEC=20;
+const OPT_COLORS=["#4f46e5","#7c3aed","#059669","#d97706"];
+const OPT_BGS=["#eef2ff","#f5f3ff","#ecfdf5","#fffbeb"];
+const RANKS=[
+  {name:"Đồng",icon:"🥉",min:0,color:"#92400e",bg:"#fef3c7"},
+  {name:"Bạc",icon:"🥈",min:500,color:"#475569",bg:"#f1f5f9"},
+  {name:"Vàng",icon:"🥇",min:1500,color:"#b45309",bg:"#fffbeb"},
+  {name:"Bạch Kim",icon:"💎",min:3500,color:"#0369a1",bg:"#e0f2fe"},
+  {name:"Kim Cương",icon:"💠",min:7500,color:"#6d28d9",bg:"#f5f3ff"},
+  {name:"Huyền Thoại",icon:"👑",min:15000,color:"#be185d",bg:"#fdf2f8"},
+];
+const LEVEL_XP=lv=>Math.floor(100*Math.pow(lv,1.5));
+const XP_PER_CORRECT=15;
+const XP_COMBO=[0,0,5,10,15,25,30];
+const DAILY_XP=50;
+const WEEKLY_XP=1000;
+const DAYS_VI=["T2","T3","T4","T5","T6","T7","CN"];
+
+/* ══════ QUESTION BANK ══════ */
+const QB={
+  toan:{6:[{q:"15 × 4 - 12 ÷ 3 = ?",opts:["56","60","52","48"],ans:0,explain:"15×4=60, 12÷3=4, 60-4=56"},{q:"Số nào là bội của 7?",opts:["45","49","50","51"],ans:1,explain:"49=7×7"},{q:"Phân số 18/24 rút gọn nhất:",opts:["9/12","3/4","6/8","2/3"],ans:1,explain:"Ước chung lớn nhất là 6, nên phân số rút gọn thành 3/4"},{q:"Chu vi hình chữ nhật dài 8cm, rộng 5cm:",opts:["40cm","26cm","13cm","80cm"],ans:1,explain:"2×(8+5)=26cm"},{q:"3² + 4² = ?",opts:["25","49","14","7"],ans:0,explain:"9+16=25"},
+{q:"12 + 18 × 2 = ?",opts:["60","48","54","30"],ans:1,explain:"18×2=36, 36+12=48"},
+{q:"Số nguyên tố nào nhỏ hơn 10?",opts:["1","9","7","4"],ans:2,explain:"7 là số nguyên tố"},
+{q:"Phân số nào lớn hơn 1/2?",opts:["2/5","3/7","4/9","3/5"],ans:3,explain:"3/5=0.6 > 0.5"},
+{q:"Hình vuông cạnh 6cm, diện tích:",opts:["24cm²","36cm²","30cm²","12cm²"],ans:1,explain:"6×6=36cm²"},
+{q:"150% của 40 là:",opts:["60","50","80","45"],ans:0,explain:"40×1.5=60"}],7:[{q:"Góc bù của góc 65°:",opts:["25°","115°","35°","125°"],ans:1,explain:"180°-65°=115°"},{q:"2/3 = x/12 → x = ?",opts:["6","8","4","9"],ans:1,explain:"2×12÷3=8"},{q:"|−7| + |3| = ?",opts:["4","10","-4","-10"],ans:1,explain:"7+3=10"},{q:"Tam giác đều cạnh 6cm, chu vi:",opts:["12cm","18cm","36cm","6cm"],ans:1,explain:"3×6=18cm"},{q:"3x+2 khi x=4:",opts:["14","10","18","12"],ans:0,explain:"3×4+2=14"},
+{q:"Góc phụ của góc 30°:",opts:["150°","60°","120°","70°"],ans:1,explain:"90°-30°=60°"},
+{q:"x/4 = 3/12 → x = ?",opts:["1","2","3","4"],ans:0,explain:"x=3×4/12=1"},
+{q:"Tổng ba góc trong tam giác:",opts:["90°","180°","270°","360°"],ans:1,explain:"Luôn bằng 180°"},
+{q:"5x - 3 = 17 → x = ?",opts:["2","3","4","5"],ans:2,explain:"5x=20, x=4"},
+{q:"(-3) × (-4) = ?",opts:["-12","12","-7","7"],ans:1,explain:"Tích hai số âm là dương"}],8:[{q:"(a+b)² = ?",opts:["a²+b²","a²+2ab+b²","a²-2ab+b²","2a+2b"],ans:1,explain:"Áp dụng hằng đẳng thức bình phương của tổng"},{q:"Phân tích x²-9:",opts:["(x+3)²","(x-3)(x+3)","(x-9)(x+1)","(x+9)(x-1)"],ans:1,explain:"Áp dụng hằng đẳng thức hiệu hai bình phương"},{q:"Diện tích hình thang đáy 10, 6, cao 4:",opts:["64","32","24","40"],ans:1,explain:"(10+6)×4÷2=32"},{q:"2x-5=11 → x = ?",opts:["3","6","8","5"],ans:2,explain:"2x=16, x=8"},{q:"y=2x đi qua điểm nào?",opts:["(1,1)","(2,4)","(3,5)","(1,3)"],ans:1,explain:"y=2×2=4 ✓"},
+{q:"(a-b)² = ?",opts:["a²-b²","a²+b²","a²-2ab+b²","a²+2ab+b²"],ans:2,explain:"Hằng đẳng thức bình phương hiệu"},
+{q:"Diện tích tam giác đáy 8, cao 5:",opts:["40","20","13","80"],ans:1,explain:"8×5÷2=20"},
+{q:"x² = 25 → x = ?",opts:["5","±5","-5","25"],ans:1,explain:"x=5 hoặc x=-5"},
+{q:"Hai đường thẳng song song khi:",opts:["Cắt nhau","Cùng hệ số góc","Vuông góc","Trùng nhau"],ans:1,explain:"Hệ số góc bằng nhau"},
+{q:"Rút gọn (x²-4)/(x+2):",opts:["x+2","x-2","x²-2","x"],ans:1,explain:"(x-2)(x+2)/(x+2)=x-2"}],9:[{q:"√169 = ?",opts:["11","12","13","14"],ans:2,explain:"13²=169"},{q:"x²-5x+6=0, nghiệm:",opts:["2 và 3","1 và 6","-2 và -3","2 và -3"],ans:0,explain:"(x-2)(x-3)=0"},{q:"sin 30° = ?",opts:["√3/2","1/2","√2/2","1"],ans:1,explain:"sin30°=1/2"},{q:"Diện tích hình tròn bán kính 7 (π≈3.14):",opts:["43.96","153.86","21.98","87.92"],ans:1,explain:"π×49≈153.86"},{q:"cos 60° = ?",opts:["√3/2","√2/2","1/2","0"],ans:2,explain:"cos60°=1/2"},
+{q:"tan 45° = ?",opts:["0","1","√2","√3/2"],ans:1,explain:"tan45°=sin45°/cos45°=1"},
+{q:"√(a²) = ?",opts:["a","-a","|a|","a²"],ans:2,explain:"|a| (giá trị tuyệt đối)"},
+{q:"Phương trình x²+1=0 có:",opts:["2 nghiệm","1 nghiệm","Vô nghiệm","∞ nghiệm"],ans:2,explain:"x²=-1 vô nghiệm thực"},
+{q:"Chu vi hình tròn bán kính 5 (π≈3.14):",opts:["15.7","31.4","78.5","10"],ans:1,explain:"2×3.14×5=31.4"},
+{q:"Hệ số góc y=3x-2 là:",opts:["-2","3","2","-3"],ans:1,explain:"Hệ số của x"}],10:[{q:"Tập xác định f(x)=1/(x-2):",opts:["R","R\\{2}","R\\{-2}","(2;+∞)"],ans:1,explain:"x≠2"},{q:"Giá trị lớn nhất y=-x²+4x-1:",opts:["3","4","2","5"],ans:0,explain:"Đỉnh x=2: -4+8-1=3"},{q:"1+3+5+...+19 = ?",opts:["100","90","110","80"],ans:0,explain:"10 số lẻ: S=10²=100"},{q:"log₂(8) = ?",opts:["2","3","4","8"],ans:1,explain:"2³=8"},{q:"Góc giữa (1,0) và (0,1):",opts:["0°","45°","90°","180°"],ans:2,explain:"Tích vô hướng=0"},
+{q:"Giá trị nhỏ nhất y=x²-4x+5:",opts:["1","5","4","0"],ans:0,explain:"Đỉnh x=2: 4-8+5=1"},
+{q:"Tổng cấp số cộng 1+2+...+100:",opts:["5000","5050","4950","10000"],ans:1,explain:"n(n+1)/2=100×101/2=5050"},
+{q:"log₁₀(1000) = ?",opts:["2","3","4","10"],ans:1,explain:"10³=1000"},
+{q:"sin²x + cos²x = ?",opts:["0","1","2","sinx"],ans:1,explain:"Hằng đẳng thức lượng giác cơ bản"},
+{q:"Vectơ (2,3) độ dài:",opts:["5","√13","√5","6"],ans:1,explain:"√(4+9)=√13"}],11:[{q:"Đạo hàm x³-3x:",opts:["3x²-3","3x²","x²-3","3x-3"],ans:0,explain:"f'(x)=3x²-3"},{q:"∫x dx = ?",opts:["x²+C","x²/2+C","2x+C","x+C"],ans:1,explain:"x²/2+C"},{q:"C(5,2) = ?",opts:["10","20","15","5"],ans:0,explain:"5!/(2!3!)=10"},{q:"lim(x→2)(x²-4)/(x-2):",opts:["0","4","2","∞"],ans:1,explain:"=(x+2)→4"},{q:"cos(α+β) = ?",opts:["cosα+cosβ","cosαcosβ-sinαsinβ","cosαcosβ+sinαsinβ","sinαcosβ+cosαsinβ"],ans:1,explain:"Công thức cộng"},
+{q:"Đạo hàm sin(x):",opts:["cos(x)","-cos(x)","sin(x)","-sin(x)"],ans:0,explain:"(sinx)'=cosx"},
+{q:"∫2x dx = ?",opts:["x+C","2x+C","x²+C","2x²+C"],ans:2,explain:"x²+C"},
+{q:"A(5,3) = ?",opts:["60","10","20","15"],ans:0,explain:"5!/(5-3)!=60"},
+{q:"Giới hạn lim(x→0) sinx/x = ?",opts:["0","1","∞","không tồn tại"],ans:1,explain:"Giới hạn nổi tiếng bằng 1"},
+{q:"sin(π/2) = ?",opts:["0","1","-1","√2/2"],ans:1,explain:"sin90°=1"}],12:[{q:"∫eˣ dx = ?",opts:["eˣ","eˣ+C","xeˣ+C","eˣ/x+C"],ans:1,explain:"eˣ+C"},{q:"Thể tích khối cầu R:",opts:["4πR²","(4/3)πR³","2πR³","πR³"],ans:1,explain:"V=(4/3)πR³"},{q:"|3+4i| = ?",opts:["7","5","12","√7"],ans:1,explain:"√(9+16)=5"},{q:"[sin(2x)]' = ?",opts:["cos(2x)","2cos(2x)","-cos(2x)","-2cos(2x)"],ans:1,explain:"2cos(2x)"},{q:"∫₀¹ x² dx = ?",opts:["1","1/2","1/3","1/4"],ans:2,explain:"[x³/3]₀¹=1/3"},
+{q:"Thể tích hình trụ bán kính r, cao h:",opts:["πr²h","2πrh","πrh","2πr²h"],ans:0,explain:"V=πr²h"},
+{q:"∫₀² 2x dx = ?",opts:["2","4","8","1"],ans:1,explain:"[x²]₀²=4"},
+{q:"Số phức liên hợp của 3+2i:",opts:["3-2i","-3+2i","-3-2i","2+3i"],ans:0,explain:"Đổi dấu phần ảo"},
+{q:"Đạo hàm ln(x):",opts:["1/x","x","ln(x)","1"],ans:0,explain:"(lnx)'=1/x"},
+{q:"Tổ hợp C(6,2) = ?",opts:["12","15","30","6"],ans:1,explain:"6!/(2!4!)=15"}]},
+  tienganh:{6:[{q:"Plural of 'child':",opts:["childs","childes","children","childrens"],ans:2,explain:"child → children"},{q:"She ___ to school every day.",opts:["go","goes","going","gone"],ans:1,explain:"She + goes"},{q:"'Happy' opposite:",opts:["Funny","Sad","Angry","Tired"],ans:1,explain:"Happy ↔ Sad"},{q:"It is ___ o'clock.",opts:["a","an","the","×"],ans:3,explain:"Không cần mạo từ"},{q:"My father ___ a doctor.",opts:["am","are","is","be"],ans:2,explain:"he → is"},
+{q:"Opposite of 'tall':",opts:["big","short","fat","old"],ans:1,explain:"tall ↔ short"},
+{q:"There ___ many books on the shelf.",opts:["is","am","are","be"],ans:2,explain:"many books → are"},
+{q:"What time ___ it?",opts:["is","are","am","be"],ans:0,explain:"What time is it?"},
+{q:"My mother ___ cooking now.",opts:["is","are","am","be"],ans:0,explain:"She is + V-ing"},
+{q:"I have ___ apple and ___ banana.",opts:["a/a","an/a","a/an","an/an"],ans:1,explain:"an apple, a banana"}],7:[{q:"She has lived here ___ 2010.",opts:["for","since","in","at"],ans:1,explain:"since + thời điểm"},{q:"The book ___ written by Tolstoy.",opts:["is","was","were","be"],ans:1,explain:"Bị động quá khứ: was"},{q:"'Beautiful' comparative:",opts:["beautifuler","more beautiful","most beautiful","beautifulest"],ans:1,explain:"Dài → more"},{q:"___ you mind closing the window?",opts:["Do","Would","Can","Will"],ans:1,explain:"Would you mind + V-ing"},{q:"They ___ football when it rained.",opts:["played","were playing","play","have played"],ans:1,explain:"Past Continuous"},
+{q:"He ___ TV when I called.",opts:["watched","was watching","watches","has watched"],ans:1,explain:"Past Continuous"},
+{q:"This is the book ___ I told you about.",opts:["who","whom","which","whose"],ans:2,explain:"which cho vật"},
+{q:"We ___ here since 2018.",opts:["live","lived","have lived","are living"],ans:2,explain:"since → Present Perfect"},
+{q:"The film was ___ boring that I fell asleep.",opts:["so","such","very","too"],ans:0,explain:"so + adj"},
+{q:"Synonym of 'quick':",opts:["slow","fast","lazy","loud"],ans:1,explain:"quick = fast"}],8:[{q:"If I ___ rich, I would travel.",opts:["am","was","were","be"],ans:2,explain:"Điều kiện 2: If + were"},{q:"He suggested ___ to the cinema.",opts:["to go","going","go","gone"],ans:1,explain:"suggest + V-ing"},{q:"Synonym of 'enormous':",opts:["tiny","huge","pretty","ugly"],ans:1,explain:"enormous = huge"},{q:"I wish I ___ speak French.",opts:["can","could","will","would"],ans:1,explain:"wish + could"},{q:"She is used to ___ up early.",opts:["get","gets","getting","got"],ans:2,explain:"be used to + V-ing"},
+{q:"She asked me ___ I was happy.",opts:["that","if","what","whether"],ans:3,explain:"whether/if trong câu hỏi gián tiếp Yes/No"},
+{q:"The homework ___ by students every day.",opts:["do","is done","does","are done"],ans:1,explain:"Bị động hiện tại"},
+{q:"Antonym of 'expand':",opts:["grow","shrink","increase","rise"],ans:1,explain:"expand ↔ shrink"},
+{q:"He is ___ honest man.",opts:["a","an","the","×"],ans:1,explain:"an + nguyên âm"},
+{q:"I ___ rather stay home than go out.",opts:["will","would","should","could"],ans:1,explain:"would rather + V"}],9:[{q:"No sooner ___ he arrived than it rained.",opts:["did","had","has","was"],ans:1,explain:"No sooner + Past Perfect"},{q:"'Pessimistic' means:",opts:["hopeful","negative/gloomy","excited","neutral"],ans:1,explain:"bi quan"},{q:"The report must ___ by Friday.",opts:["submit","submitted","be submitted","submitting"],ans:2,explain:"must + be + V3"},{q:"Not only ___ he sing, but also dances.",opts:["does","did","can","is"],ans:0,explain:"Đảo ngữ: does"},{q:"Different stress: photograph, photographer, photography",opts:["photograph","photographer","photography","All same"],ans:0,explain:"PHOtograph"},
+{q:"Hardly ___ she arrived when the phone rang.",opts:["had","did","was","has"],ans:0,explain:"Hardly + had + S + V3"},
+{q:"'Diligent' means:",opts:["lazy","hardworking","clever","kind"],ans:1,explain:"chăm chỉ"},
+{q:"The project needs ___ immediately.",opts:["complete","completing","to complete","completed"],ans:1,explain:"need + V-ing = bị động"},
+{q:"She is the ___ student in class.",opts:["more intelligent","most intelligent","intelligent","intelligenter"],ans:1,explain:"so sánh nhất"},
+{q:"Stress: 'comfortable'",opts:["comFORtable","COMfortable","comfortABle","comfortaBLE"],ans:1,explain:"COMfortable"}],10:[{q:"By the time she arrived, they ___ the meeting.",opts:["finished","had finished","have finished","finish"],ans:1,explain:"Past Perfect"},{q:"'Ambiguous' means:",opts:["clear","having two meanings","angry","decisive"],ans:1,explain:"mơ hồ"},{q:"He talked as if he ___ everything.",opts:["knows","known","knew","know"],ans:2,explain:"as if + Past Simple"},{q:"The more you practice, ___ you become.",opts:["the better","better","the best","more better"],ans:0,explain:"The + comp, the + comp"},{q:"Passive: 'They will announce results.'",opts:["Results will be announced","Results are announced","Results were announced","Results have been announced"],ans:0,explain:"will + be + V3"},
+{q:"'Inevitable' means:",opts:["avoidable","certain to happen","surprising","temporary"],ans:1,explain:"không thể tránh khỏi"},
+{q:"She talks as though she ___ the boss.",opts:["is","was","were","be"],ans:2,explain:"as though + were"},
+{q:"Not until he left ___ the truth.",opts:["she knew","did she know","she did know","knew she"],ans:1,explain:"Đảo ngữ với Not until"},
+{q:"The higher the temperature, ___ the reaction.",opts:["faster","the faster","most fast","more fast"],ans:1,explain:"the + comp, the + comp"},
+{q:"'Ambivalent' means:",opts:["excited","having mixed feelings","confident","disappointed"],ans:1,explain:"có cảm xúc lẫn lộn"}],11:[{q:"Despite ___ hard, he failed.",opts:["study","to study","studied","studying"],ans:3,explain:"despite + V-ing"},{q:"'Procrastination' means:",opts:["hard work","delaying tasks","celebration","investigation"],ans:1,explain:"trì hoãn"},{q:"Had I known earlier, I ___ helped.",opts:["would","would have","will","will have"],ans:1,explain:"Điều kiện 3"},{q:"The novel ___ I read won a prize.",opts:["who","whom","which","whose"],ans:2,explain:"which cho vật"},{q:"'Unprecedented' nearly means:",opts:["common","never happened before","very old","predictable"],ans:1,explain:"chưa từng có"},
+{q:"'Ubiquitous' means:",opts:["rare","present everywhere","invisible","ancient"],ans:1,explain:"có mặt khắp nơi"},
+{q:"Were she more careful, she ___ made mistakes.",opts:["won't have","wouldn't have","won't","wouldn't"],ans:1,explain:"Điều kiện 3 đảo ngữ"},
+{q:"The research paper, ___ she spent months on, won an award.",opts:["who","which","that","whom"],ans:1,explain:"which = mệnh đề quan hệ không hạn định"},
+{q:"'Reticent' means:",opts:["talkative","reserved/quiet","aggressive","generous"],ans:1,explain:"dè dặt, ít nói"},
+{q:"'Corroborate' means:",opts:["deny","confirm/support","question","ignore"],ans:1,explain:"xác nhận, củng cố"}],12:[{q:"'Meticulous' means:",opts:["careless","very careful about details","fast","generous"],ans:1,explain:"tỉ mỉ"},{q:"The decision ___ to close factory.",opts:["make","to make","made","making"],ans:2,explain:"past participle"},{q:"'Epitome' means:",opts:["enemy","perfect example","mistake","solution"],ans:1,explain:"hiện thân điển hình"},{q:"Scarcely ___ she left when he arrived.",opts:["had","did","was","has"],ans:0,explain:"Scarcely + had"},{q:"'Tenacious' means:",opts:["weak","very determined","lazy","confused"],ans:1,explain:"kiên trì"},
+{q:"'Ephemeral' means:",opts:["lasting forever","short-lived","very large","complicated"],ans:1,explain:"phù du, thoáng qua"},
+{q:"Only after the meeting ended ___ the results.",opts:["they announced","did they announce","they did announce","announced they"],ans:1,explain:"Đảo ngữ Only after"},
+{q:"'Pragmatic' means:",opts:["idealistic","practical","emotional","theoretical"],ans:1,explain:"thực dụng, thực tế"},
+{q:"She is credited ___ discovering the compound.",opts:["for","with","of","to"],ans:1,explain:"credited with + V-ing"},
+{q:"'Superfluous' means:",opts:["necessary","more than needed","insufficient","important"],ans:1,explain:"thừa, không cần thiết"}]},
+  lichsu:{6:[{q:"Nhà nước Văn Lang do ai lập?",opts:["Hùng Vương","An Dương Vương","Thục Phán","Triệu Đà"],ans:0,explain:"Hùng Vương - đóng đô Phong Châu"},{q:"Trống đồng thuộc nền văn hóa nào?",opts:["Óc Eo","Đông Sơn","Sa Huỳnh","Hòa Bình"],ans:1,explain:"Văn hóa Đông Sơn"},{q:"Âu Lạc đóng đô ở đâu?",opts:["Phong Châu","Cổ Loa","Hoa Lư","Thăng Long"],ans:1,explain:"Thành Cổ Loa"},{q:"Khởi nghĩa Hai Bà Trưng năm nào?",opts:["38","40","43","111"],ans:1,explain:"Năm 40 sau Công Nguyên"},{q:"Ai thắng quân Nam Hán trên Bạch Đằng 938?",opts:["Lý Bí","Ngô Quyền","Đinh Bộ Lĩnh","Lê Hoàn"],ans:1,explain:"Ngô Quyền"},
+{q:"Thành Cổ Loa do ai xây?",opts:["Hùng Vương","An Dương Vương","Ngô Quyền","Đinh Bộ Lĩnh"],ans:1,explain:"An Dương Vương xây thành Cổ Loa"},
+{q:"Văn hóa Đông Sơn nổi tiếng với:",opts:["Đồ gốm","Trống đồng","Đồ đá","Đồ sắt"],ans:1,explain:"Trống đồng Đông Sơn"},
+{q:"Bà Triệu khởi nghĩa năm:",opts:["248","40","938","939"],ans:0,explain:"Năm 248 sau Công Nguyên"},
+{q:"Lý Bí lập nước:",opts:["Văn Lang","Âu Lạc","Vạn Xuân","Đại Cồ Việt"],ans:2,explain:"Nước Vạn Xuân năm 544"},
+{q:"Khúc Thừa Dụ giành quyền tự chủ năm:",opts:["905","938","968","1010"],ans:0,explain:"Năm 905"}],7:[{q:"Nhà Lý dời đô về Thăng Long năm:",opts:["968","1010","1054","1075"],ans:1,explain:"1010 - Lý Thái Tổ"},{q:"Trận Như Nguyệt 1077 do ai chỉ huy?",opts:["Lý Thường Kiệt","Trần Hưng Đạo","Lê Lợi","Nguyễn Trãi"],ans:0,explain:"Lý Thường Kiệt"},{q:"Nhà Trần 3 lần chống:",opts:["Tống","Mông-Nguyên","Minh","Thanh"],ans:1,explain:"1258, 1285, 1288"},{q:"Hịch tướng sĩ do ai viết?",opts:["Lý Thường Kiệt","Nguyễn Trãi","Trần Hưng Đạo","Trần Quốc Toản"],ans:2,explain:"Trần Hưng Đạo"},{q:"Bạch Đằng 1288 bắt tướng nào?",opts:["Thoát Hoan","Ô Mã Nhi","Hốt Tất Liệt","Uriyangqadai"],ans:1,explain:"Ô Mã Nhi bị bắt"},
+{q:"Đinh Bộ Lĩnh dẹp loạn mấy sứ quân?",opts:["10","12","14","16"],ans:1,explain:"12 sứ quân"},
+{q:"Nhà Lý đóng đô ở:",opts:["Hoa Lư","Thăng Long","Phú Xuân","Hà Nội"],ans:1,explain:"Thăng Long (1010)"},
+{q:"'Nam quốc sơn hà' được viết khi nào?",opts:["Chống Tống 981","Chống Tống 1077","Chống Mông 1258","Chống Minh"],ans:1,explain:"Lý Thường Kiệt, 1077"},
+{q:"Trần Thủ Độ có vai trò:",opts:["Vua Trần đầu tiên","Lập nhà Trần","Chống Mông lần 1","Soạn Hịch"],ans:1,explain:"Thái sư lập nhà Trần 1226"},
+{q:"Cửa Hàm Tử là trận đánh năm:",opts:["1258","1285","1287","1288"],ans:1,explain:"1285 - chống Mông lần 2"}],8:[{q:"Lam Sơn do ai lãnh đạo?",opts:["Nguyễn Trãi","Lê Lợi","Lê Lai","Đinh Liệt"],ans:1,explain:"Lê Lợi 1418-1427"},{q:"Nguyễn Huệ lên ngôi hiệu là:",opts:["Quang Trung","Quang Toản","Gia Long","Minh Mạng"],ans:0,explain:"Quang Trung 1788"},{q:"Đống Đa 1789 đánh đuổi:",opts:["Minh","Mông-Nguyên","Thanh","Pháp"],ans:2,explain:"29 vạn quân Thanh"},{q:"Gia Long thống nhất năm:",opts:["1786","1802","1820","1858"],ans:1,explain:"1802"},{q:"Pháp xâm lược đầu tiên ở:",opts:["Hà Nội","Huế","Đà Nẵng","Sài Gòn"],ans:2,explain:"1/9/1858"},
+{q:"Nguyễn Trãi viết tác phẩm nào?",opts:["Hịch tướng sĩ","Bình Ngô đại cáo","Nam quốc sơn hà","Chiếu dời đô"],ans:1,explain:"Bình Ngô đại cáo 1428"},
+{q:"Tây Sơn do ai lãnh đạo đầu tiên?",opts:["Nguyễn Huệ","Nguyễn Nhạc","Nguyễn Lữ","Nguyễn Ánh"],ans:1,explain:"Nguyễn Nhạc - lãnh tụ ban đầu"},
+{q:"Chiến thắng Rạch Gầm-Xoài Mút đánh:",opts:["Thanh","Xiêm","Pháp","Mông"],ans:1,explain:"1785, đánh quân Xiêm"},
+{q:"Triều Nguyễn đóng đô ở:",opts:["Thăng Long","Phú Xuân/Huế","Hà Nội","Sài Gòn"],ans:1,explain:"Phú Xuân (Huế)"},
+{q:"Hiệp ước Nhâm Tuất ký năm:",opts:["1858","1862","1874","1883"],ans:1,explain:"1862 - nhượng 3 tỉnh miền Đông"}],9:[{q:"Đảng Cộng sản Việt Nam thành lập ngày:",opts:["19/8/1945","3/2/1930","2/9/1945","30/4/1975"],ans:1,explain:"3/2/1930"},{q:"Cách mạng tháng Tám tại Hà Nội diễn ra ngày:",opts:["2/9","19/8","19/12","30/4"],ans:1,explain:"19/8/1945"},{q:"Điện Biên Phủ kết thúc:",opts:["1950","1953","1954","1955"],ans:2,explain:"7/5/1954"},{q:"Giơnevơ chia cắt vĩ tuyến:",opts:["16","17","18","19"],ans:1,explain:"Vĩ tuyến 17"},{q:"30/4/1975 là:",opts:["Thống nhất đất nước","Quốc khánh","Thành lập Quân đội","Bầu cử"],ans:0,explain:"Giải phóng miền Nam"},
+{q:"Phong trào Đông Du do ai lãnh đạo?",opts:["Phan Bội Châu","Phan Châu Trinh","Hoàng Hoa Thám","Nguyễn Tất Thành"],ans:0,explain:"Phan Bội Châu 1905"},
+{q:"Nguyễn Ái Quốc gửi Bản yêu sách tại:",opts:["Versailles","Geneva","Yalta","San Francisco"],ans:0,explain:"Hội nghị Versailles 1919"},
+{q:"Xô Viết Nghệ Tĩnh diễn ra năm:",opts:["1930-1931","1932","1936","1940"],ans:0,explain:"1930-1931"},
+{q:"Nhật đảo chính Pháp năm:",opts:["1940","1943","1945","1954"],ans:2,explain:"9/3/1945"},
+{q:"Quân đội nhân dân Việt Nam thành lập:",opts:["22/12/1944","19/8/1945","2/9/1945","3/2/1930"],ans:0,explain:"22/12/1944"}],10:[{q:"Cách mạng Pháp 1789 lật đổ chế độ:",opts:["Phong kiến","Tư bản","Cộng sản","Thực dân"],ans:0,explain:"Phong kiến quân chủ"},{q:"Tuyên ngôn Cộng sản ra đời:",opts:["1789","1830","1848","1871"],ans:2,explain:"1848"},{q:"Thế chiến I bắt đầu:",opts:["1900","1914","1918","1939"],ans:1,explain:"1914"},{q:"Cách mạng tháng Mười Nga do ai lãnh đạo?",opts:["Stalin","Lenin","Trotsky","Marx"],ans:1,explain:"Lenin 1917"},{q:"Liên Hợp Quốc được thành lập năm:",opts:["1945","1948","1950","1955"],ans:0,explain:"24/10/1945"},
+{q:"Cách mạng công nghiệp đầu tiên xảy ra ở:",opts:["Pháp","Đức","Anh","Mỹ"],ans:2,explain:"Anh, thế kỷ 18"},
+{q:"Công xã Paris thành lập năm:",opts:["1848","1871","1789","1830"],ans:1,explain:"18/3/1871"},
+{q:"Liên minh Đức-Áo-Ý gọi là:",opts:["Hiệp Ước","Phe Liên Minh","Triple Entente","NATO"],ans:1,explain:"Phe Liên Minh (Triple Alliance)"},
+{q:"Cách mạng Tháng Mười Nga năm:",opts:["1905","1914","1917","1918"],ans:2,explain:"7/11/1917"},
+{q:"Hội Quốc Liên thành lập sau:",opts:["Thế chiến I","Thế chiến II","Cách mạng Pháp","Chiến tranh Lạnh"],ans:0,explain:"Sau Thế chiến I, 1920"}],11:[{q:"Thế chiến II bùng nổ:",opts:["1/9/1939","7/12/1941","6/6/1944","2/9/1945"],ans:0,explain:"Đức tấn công Ba Lan"},{q:"Hội nghị Yalta giữa:",opts:["Mỹ-Anh-Pháp","Mỹ-Anh-Liên Xô","Mỹ - Liên Xô - Trung Quốc","Đức-Ý-Nhật"],ans:1,explain:"Roosevelt, Churchill, Stalin"},{q:"Chiến tranh Lạnh bắt đầu:",opts:["1945","1947","1949","1950"],ans:1,explain:"1947"},{q:"Berlin Wall sụp đổ:",opts:["1985","1989","1991","1993"],ans:1,explain:"9/11/1989"},{q:"Liên Xô tan rã:",opts:["1989","1990","1991","1992"],ans:2,explain:"25/12/1991"},
+{q:"Mặt trận Đồng minh chống phát xít gồm:",opts:["Anh-Pháp-Đức","Mỹ-Anh-Liên Xô","Đức-Ý-Nhật","Mỹ-Anh-Pháp"],ans:1,explain:"Phe Đồng Minh"},
+{q:"Kế hoạch Marshall nhằm:",opts:["Chia cắt châu Âu","Viện trợ tái thiết Tây Âu","Thành lập NATO","Phong tỏa Berlin"],ans:1,explain:"1947 - viện trợ kinh tế Tây Âu"},
+{q:"Chiến tranh Triều Tiên kết thúc:",opts:["1950","1951","1953","1955"],ans:2,explain:"Hiệp định đình chiến 1953"},
+{q:"Cuba thoát khỏi ảnh hưởng Mỹ năm:",opts:["1953","1956","1959","1961"],ans:2,explain:"Cách mạng Cuba 1959"},
+{q:"Bức tường Berlin xây năm:",opts:["1949","1955","1961","1968"],ans:2,explain:"13/8/1961"}],12:[{q:"Toàn cầu hoá là:",opts:["Chỉ kinh tế","Kết nối và hội nhập trên mọi lĩnh vực","Chỉ văn hóa","Cô lập"],ans:1,explain:"Quá trình hội nhập toàn diện về kinh tế, văn hoá và xã hội"},{q:"Cách mạng công nghiệp 4.0 đặc trưng bởi:",opts:["Hơi nước","Điện khí","Tự động","Trí tuệ nhân tạo và số hóa"],ans:3,explain:"Trí tuệ nhân tạo, Internet kết nối vạn vật, dữ liệu lớn"},{q:"Tổ chức ASEAN được thành lập năm:",opts:["1945","1955","1967","1975"],ans:2,explain:"1967"},{q:"Việt Nam gia nhập WTO năm:",opts:["2000","2004","2007","2010"],ans:2,explain:"2007"},{q:"Chính sách Đổi Mới bắt đầu từ Đại hội:",opts:["IV","V","VI","VII"],ans:2,explain:"Đại hội VI 1986"},
+{q:"APEC thành lập năm:",opts:["1967","1975","1989","1995"],ans:2,explain:"1989"},
+{q:"Đổi Mới 1986 chuyển sang:",opts:["Kế hoạch hóa tập trung","Kinh tế thị trường định hướng XHCN","Kinh tế tư nhân hoàn toàn","Kinh tế bao cấp"],ans:1,explain:"Kinh tế thị trường định hướng XHCN"},
+{q:"Việt Nam bình thường hóa với Mỹ năm:",opts:["1986","1991","1995","2000"],ans:2,explain:"11/7/1995"},
+{q:"Chiến lược 'Xoay trục sang châu Á' của:",opts:["Trung Quốc","Nga","Mỹ","EU"],ans:2,explain:"Mỹ, thời Obama"},
+{q:"Biển Đông có tầm quan trọng vì:",opts:["Du lịch","Tuyến hàng hải và tài nguyên","Khí hậu","Nông nghiệp"],ans:1,explain:"Tuyến vận tải và dầu khí"}]},
+  dialy:{6:[{q:"Trái Đất cách Mặt Trời:",opts:["150 triệu km","15 triệu km","1,5 tỷ km","50 triệu km"],ans:0,explain:"~150 triệu km"},{q:"Tỉ lệ 1:100.000 → 1cm = ?",opts:["100m","1km","10km","100km"],ans:1,explain:"1km"},{q:"Kinh tuyến gốc qua:",opts:["Paris","Luân Đôn","Rome","Madrid"],ans:1,explain:"Greenwich, Luân Đôn"},{q:"Trái Đất tự quay mất:",opts:["12 giờ","24 giờ","365 ngày","30 ngày"],ans:1,explain:"~24 giờ"},{q:"Lục địa lớn nhất:",opts:["Châu Mỹ","Châu Phi","Châu Á","Châu Âu"],ans:2,explain:"Châu Á ~44 triệu km²"},
+{q:"Vĩ tuyến gốc (0°) gọi là:",opts:["Chí tuyến","Xích đạo","Vòng Bắc cực","Kinh tuyến"],ans:1,explain:"Đường xích đạo"},
+{q:"Trái Đất quay quanh Mặt Trời mất:",opts:["24 giờ","30 ngày","365 ngày","7 ngày"],ans:2,explain:"~365.25 ngày"},
+{q:"Tỉ lệ nước trên Trái Đất chiếm:",opts:["50%","60%","71%","80%"],ans:2,explain:"~71% bề mặt"},
+{q:"Múi giờ chia Trái Đất thành:",opts:["12","24","36","48"],ans:1,explain:"24 múi giờ"},
+{q:"Châu lục nhỏ nhất:",opts:["Châu Âu","Châu Đại Dương","Châu Nam Cực","Châu Mỹ"],ans:1,explain:"Châu Đại Dương ~9 triệu km²"}],7:[{q:"Đới khí hậu mưa nhiều nhất:",opts:["Hàn đới","Ôn đới","Nhiệt đới","Cực"],ans:2,explain:"~2000mm/năm"},{q:"Núi cao nhất:",opts:["K2","Everest","Kilimanjaro","Mont Blanc"],ans:1,explain:"8.849m"},{q:"Sông dài nhất:",opts:["Amazon","Nile","Mississippi","Yangtze"],ans:1,explain:"~6.650km"},{q:"Hoang mạc lớn nhất:",opts:["Sahara","Gobi","Arabian","Atacama"],ans:0,explain:"~9 triệu km²"},{q:"Châu lục không dân thường trú:",opts:["Châu Đại Dương","Nam Cực","Bắc Cực","Châu Phi"],ans:1,explain:"Nam Cực"},
+{q:"Khí hậu ôn đới đặc trưng bởi:",opts:["Nóng quanh năm","Bốn mùa rõ rệt","Lạnh quanh năm","Mưa nhiều"],ans:1,explain:"Xuân Hạ Thu Đông"},
+{q:"Rừng Amazon thuộc:",opts:["Châu Phi","Nam Mỹ","Đông Nam Á","Trung Mỹ"],ans:1,explain:"Brazil, Nam Mỹ"},
+{q:"Động đất xảy ra nhiều nhất ở:",opts:["Vùng núi cao","Ranh giới mảng kiến tạo","Vùng đồng bằng","Đại dương sâu"],ans:1,explain:"Ranh giới mảng kiến tạo"},
+{q:"Dòng biển lạnh ảnh hưởng đến:",opts:["Tăng mưa","Giảm nhiệt độ bờ biển","Tăng bão","Tăng nhiệt"],ans:1,explain:"Làm mát và khô vùng ven biển"},
+{q:"Hồ nước ngọt lớn nhất thế giới:",opts:["Caspian","Baikal","Superior","Victoria"],ans:2,explain:"Hồ Superior - Bắc Mỹ"}],8:[{q:"Múi giờ Việt Nam thuộc:",opts:["GMT+6","GMT+7","GMT+8","GMT+9"],ans:1,explain:"Múi giờ UTC+7 (Giờ Đông Dương)"},{q:"Đồng bằng sông Cửu Long được bồi đắp bởi sông nào?",opts:["Hồng","Mê Kông","Đà","Mã"],ans:1,explain:"Sông Mê Kông"},{q:"Diện tích Việt Nam:",opts:["230.000km²","330.000km²","430.000km²","530.000km²"],ans:1,explain:"~331.000km²"},{q:"Bờ biển Việt Nam dài:",opts:["2.000km","3.260km","4.000km","5.000km"],ans:1,explain:"~3.260km"},{q:"Vùng núi cao nhất Việt Nam:",opts:["Trường Sơn","Tây Bắc","Đông Bắc","Tây Nguyên"],ans:1,explain:"Fansipan 3.147m"},
+{q:"Địa hình chiếm diện tích lớn nhất Việt Nam:",opts:["Đồng bằng","Đồi núi","Cao nguyên","Ven biển"],ans:1,explain:"Đồi núi ~3/4 diện tích"},
+{q:"Sông Hồng bắt nguồn từ:",opts:["Việt Nam","Lào","Trung Quốc","Campuchia"],ans:2,explain:"Tỉnh Vân Nam, Trung Quốc"},
+{q:"Tây Nguyên có đặc điểm:",opts:["Đồng bằng phù sa","Cao nguyên bazan","Đồng bằng ven biển","Núi cao"],ans:1,explain:"Cao nguyên đất đỏ bazan"},
+{q:"Khí hậu Việt Nam thuộc đới:",opts:["Ôn đới","Nhiệt đới gió mùa","Cận nhiệt","Hàn đới"],ans:1,explain:"Nhiệt đới gió mùa ẩm"},
+{q:"Vùng kinh tế nào phát triển nhất Việt Nam?",opts:["Tây Bắc","Tây Nguyên","Đông Nam Bộ","Duyên hải"],ans:2,explain:"Đông Nam Bộ - TP.HCM"}],9:[{q:"Dân số Việt Nam:",opts:["70 triệu","90 triệu","100 triệu","120 triệu"],ans:2,explain:"~100 triệu"},{q:"Kinh tế trọng điểm phía Nam gồm bao nhiêu tỉnh?",opts:["5","7","8","9"],ans:1,explain:"8 tỉnh/thành"},{q:"Vùng sản xuất lúa lớn nhất:",opts:["Tây Bắc","Tây Nguyên","Đồng bằng sông Hồng và đồng bằng sông Cửu Long","Duyên hải"],ans:2,explain:"ĐB sông Hồng & ĐBSCL"},{q:"Thủy điện lớn nhất Việt Nam:",opts:["Hòa Bình","Sơn La","Lai Châu","Trị An"],ans:1,explain:"Sơn La 2.400MW"},{q:"Cảng biển lớn nhất Việt Nam:",opts:["Hải Phòng","Đà Nẵng","Sài Gòn","Vũng Tàu"],ans:2,explain:"Cảng Sài Gòn"},
+{q:"Đồng bằng sông Cửu Long có diện tích:",opts:["15.000km²","40.000km²","60.000km²","80.000km²"],ans:1,explain:"~40.000km²"},
+{q:"Cây công nghiệp đặc trưng Tây Nguyên:",opts:["Lúa","Cà phê","Mía","Bông"],ans:1,explain:"Cà phê - Đắk Lắk"},
+{q:"Vùng có nhiều khoáng sản nhất:",opts:["Đồng bằng sông Hồng","Trung du miền núi phía Bắc","Tây Nguyên","Đông Nam Bộ"],ans:1,explain:"Than, sắt, đồng..."},
+{q:"Dân tộc đông dân nhất Việt Nam:",opts:["Tày","Thái","Kinh","Mường"],ans:2,explain:"Kinh ~87%"},
+{q:"Cảng biển quan trọng miền Trung:",opts:["Hải Phòng","Đà Nẵng","Vũng Tàu","Cần Thơ"],ans:1,explain:"Cảng Đà Nẵng"}],10:[{q:"Thạch quyển gồm:",opts:["Chỉ vỏ Trái Đất","Vỏ + phần trên manti","Toàn manti","Lớp đất mặt"],ans:1,explain:"~100km"},{q:"El Niño gây:",opts:["Biển Thái Bình Dương lạnh bất thường","Biển Thái Bình Dương ấm bất thường","Bão nhiều","Mưa axit"],ans:1,explain:"Nước biển ấm bất thường"},{q:"Gulf Stream ảnh hưởng:",opts:["Tây Phi","Đông Nam Á","Tây Âu","Nam Mỹ"],ans:2,explain:"Giữ Tây Âu ấm"},{q:"Biển Đông diện tích:",opts:["1,5 triệu km²","3,5 triệu km²","5,5 triệu km²","7 triệu km²"],ans:1,explain:"~3,5 triệu km²"},{q:"Đô thị hóa gây:",opts:["Tăng diện tích nông nghiệp","Đảo nhiệt","Giảm ô nhiễm môi trường","Dân số nông thôn tăng"],ans:1,explain:"Đảo nhiệt đô thị"},
+{q:"Hiệu ứng nhà kính chủ yếu do:",opts:["O₃","CO₂ và CH₄","N₂","O₂"],ans:1,explain:"CO₂, CH₄, hơi nước"},
+{q:"Tầng ozone bảo vệ Trái Đất khỏi:",opts:["Bức xạ hồng ngoại","Tia tử ngoại UV","Gió mặt trời","Thiên thạch"],ans:1,explain:"Hấp thụ tia UV"},
+{q:"Đới khí hậu địa trung hải đặc trưng:",opts:["Mưa mùa hè","Mưa mùa đông, khô mùa hè","Mưa đều cả năm","Khô quanh năm"],ans:1,explain:"Khô nóng mùa hè, ẩm mùa đông"},
+{q:"Đất phù sa hình thành từ:",opts:["Đá phong hóa","Bồi tụ sông","Núi lửa","Băng hà"],ans:1,explain:"Bồi tụ phù sa sông"},
+{q:"Kinh tế biển quan trọng vì:",opts:["Du lịch duy nhất","Thủy sản, khoáng sản, giao thông","Chỉ giao thông","Chỉ dầu khí"],ans:1,explain:"Đa dạng nguồn lợi"}],11:[{q:"Mật độ dân số cao nhất:",opts:["Tây Âu","Nam Á","Đông Á","Đông Nam Á"],ans:1,explain:"Bangladesh, Ấn Độ"},{q:"Tổ chức thương mại quốc tế:",opts:["IMF","WTO","World Bank","Tổ chức OECD"],ans:1,explain:"WTO"},{q:"Vành đai lửa Thái Bình Dương:",opts:["Ít động đất","70% động đất và núi lửa","Khí hậu ổn","Dầu mỏ"],ans:1,explain:"~75% núi lửa"},{q:"Năng lượng tái tạo tăng nhanh nhất:",opts:["Thủy điện","Địa nhiệt","Mặt trời","Sóng"],ans:2,explain:"Năng lượng mặt trời quang điện"},{q:"Biến đổi khí hậu ảnh hưởng nặng nhất đến:",opts:["Nước phát triển","Nước nghèo & ven biển","Chỉ Bắc Cực","Chỉ Nam Cực"],ans:1,explain:"Dễ tổn thương nhất"},
+{q:"Khu vực đông dân nhất thế giới:",opts:["Châu Phi","Nam Á và Đông Á","Châu Âu","Bắc Mỹ"],ans:1,explain:"Trung Quốc, Ấn Độ, Đông Nam Á"},
+{q:"GDP bình quân đầu người phản ánh:",opts:["Tổng sản lượng","Mức sống trung bình","Xuất khẩu","Dân số"],ans:1,explain:"GDP/người = mức sống trung bình"},
+{q:"Công nghiệp hóa nhanh nhất ở:",opts:["Châu Phi","Đông Á","Nam Mỹ","Châu Đại Dương"],ans:1,explain:"Nhật, Hàn Quốc, Trung Quốc"},
+{q:"FDI là viết tắt của:",opts:["Quỹ tiền tệ","Đầu tư trực tiếp nước ngoài","Ngân hàng thế giới","Thương mại tự do"],ans:1,explain:"Foreign Direct Investment"},
+{q:"Nông nghiệp nhiệt đới đặc trưng bởi:",opts:["Lúa mì","Lúa nước và cây nhiệt đới","Ngô","Khoai tây"],ans:1,explain:"Lúa, cà phê, cao su..."}],12:[{q:"Toàn cầu hóa kinh tế:",opts:["Tách biệt","Hội nhập lẫn nhau","Chỉ thương mại","Chỉ đầu tư"],ans:1,explain:"Hội nhập, tự do hóa"},{q:"Kinh tế Trung Quốc đứng thứ mấy thế giới?",opts:["1","2","3","4"],ans:1,explain:"Thứ hai thế giới"},{q:"'Vành đai Con đường' do:",opts:["Mỹ","Nhật","Trung Quốc","Liên minh châu Âu"],ans:2,explain:"Sáng kiến Vành đai và Con đường, khởi xướng năm 2013"},{q:"Dân số thế giới:",opts:["6 tỷ","7 tỷ","8 tỷ","10 tỷ"],ans:2,explain:"~8 tỷ"},{q:"Việt Nam xuất khẩu nhiều nhất sang:",opts:["Trung Quốc","Nhật","Mỹ","Liên minh châu Âu"],ans:2,explain:"Mỹ là thị trường lớn nhất"},
+{q:"RCEP là hiệp định:",opts:["Quân sự","Thương mại tự do lớn nhất","Khí hậu","Hạt nhân"],ans:1,explain:"Đối tác kinh tế toàn diện khu vực"},
+{q:"Việt Nam thuộc nhóm kinh tế:",opts:["Phát triển","Đang phát triển","Kém phát triển","Mới nổi"],ans:1,explain:"Đang phát triển/mới nổi"},
+{q:"Tam giác phát triển Việt Nam gồm:",opts:["HCM-HN-ĐN","HCM-HN-Hải Phòng","ĐN-HN-Cần Thơ","HCM-Huế-HN"],ans:1,explain:"Hà Nội - Hải Phòng - TP.HCM"},
+{q:"Biến đổi khí hậu ảnh hưởng trực tiếp đến VN:",opts:["Tăng GDP","Nước biển dâng, ĐBSCL ngập","Tăng dân số","Phát triển công nghiệp"],ans:1,explain:"ĐBSCL thấp, dễ ngập"},
+{q:"Kinh tế số Việt Nam tăng trưởng mạnh nhờ:",opts:["Nông nghiệp","Thương mại điện tử và công nghệ","Khai khoáng","Du lịch truyền thống"],ans:1,explain:"E-commerce và fintech"}]},
+  vatly:{6:[{q:"Đơn vị đo độ dài trong hệ thống quốc tế là:",opts:["cm","mm","m","km"],ans:2,explain:"Mét"},{q:"Vật dẫn điện tốt:",opts:["Gỗ","Nhựa","Đồng","Thủy tinh"],ans:2,explain:"Kim loại dẫn điện"},{q:"Khối lượng riêng nước:",opts:["100","500","1000","10000"],ans:2,explain:"1000 kg/m³"},{q:"Lực nào kéo vật về phía Trái Đất?",opts:["Lực đẩy","Ma sát","Trọng lực","Đàn hồi"],ans:2,explain:"Trọng lực"},{q:"Nước sôi ở:",opts:["80°C","90°C","100°C","110°C"],ans:2,explain:"100°C"},
+{q:"Đơn vị đo khối lượng SI:",opts:["g","kg","mg","tấn"],ans:1,explain:"Kilogram (kg)"},
+{q:"Nhiệt độ đông đặc của nước:",opts:["0°C","4°C","-10°C","100°C"],ans:0,explain:"0°C ở áp suất thường"},
+{q:"Ánh sáng truyền theo:",opts:["Đường cong","Đường thẳng","Đường gấp khúc","Mọi hướng"],ans:1,explain:"Đường thẳng trong môi trường đồng nhất"},
+{q:"Nam châm có mấy cực?",opts:["1","2","3","4"],ans:1,explain:"Cực Bắc và cực Nam"},
+{q:"Vật nào dẫn nhiệt tốt nhất?",opts:["Gỗ","Nhựa","Kim loại","Không khí"],ans:2,explain:"Kim loại dẫn nhiệt tốt"}],7:[{q:"Công thức vận tốc:",opts:["v=a.t","v=s/t","v=s.t","v=F/m"],ans:1,explain:"v=s/t"},{q:"Đơn vị lực SI:",opts:["kg","m/s","N","W"],ans:2,explain:"Newton"},{q:"Công thức áp suất:",opts:["P=F.S","P=F/S","P=S/F","P=m.g"],ans:1,explain:"P=F/S"},{q:"Tia sáng vào nước (so pháp tuyến):",opts:["Xảy ra phản xạ toàn phần","Bẻ ra xa pháp tuyến","Bẻ gần pháp tuyến hơn","Đi thẳng không đổi hướng"],ans:2,explain:"Tia sáng đi vào môi trường đặc hơn sẽ bẻ gần pháp tuyến"},{q:"Vật đứng yên, lực:",opts:["Hợp lực bằng không","Các lực cân bằng nhau","Chỉ chịu trọng lực","Chỉ chịu phản lực"],ans:1,explain:"Hợp lực=0"},
+{q:"Vật đứng yên so với mặt đất có vận tốc:",opts:["Dương","Âm","Bằng 0","Không xác định"],ans:2,explain:"v=0"},
+{q:"Đơn vị đo công suất:",opts:["J","N","W","Pa"],ans:2,explain:"Watt (W)"},
+{q:"Tia phản xạ và tia tới tạo góc:",opts:["Bằng nhau","Khác nhau","Vuông góc","Không liên quan"],ans:0,explain:"Góc phản xạ = góc tới"},
+{q:"Âm thanh không truyền qua:",opts:["Không khí","Nước","Kim loại","Chân không"],ans:3,explain:"Cần môi trường vật chất"},
+{q:"Công thức khối lượng riêng:",opts:["D=V/m","D=m/V","D=m×V","D=m+V"],ans:1,explain:"D=m/V"}],8:[{q:"Định luật Ohm:",opts:["U=I/R","I=U.R","I=U/R","R=U.I"],ans:2,explain:"I=U/R"},{q:"Điện trở nối tiếp:",opts:["R₁×R₂","R₁+R₂","R₁R₂/(R₁+R₂)","1/R₁+1/R₂"],ans:1,explain:"R=R₁+R₂"},{q:"Công suất điện:",opts:["P=U/I","P=U.I","P=I/U","P=U²/I"],ans:1,explain:"P=U×I"},{q:"Nam châm hút:",opts:["Đồng","Nhôm","Sắt","Vàng"],ans:2,explain:"Sắt"},{q:"Q = ?",opts:["m.c.Δt","m.Δt","c.Δt","m.c"],ans:0,explain:"Q=m.c.Δt"},
+{q:"Điện trở song song:",opts:["R₁+R₂","R₁×R₂","R₁R₂/(R₁+R₂)","1/R₁+1/R₂"],ans:2,explain:"R=R₁R₂/(R₁+R₂)"},
+{q:"Hiện tượng từ trường gây ra dòng điện gọi là:",opts:["Điện từ","Cảm ứng điện từ","Tự cảm","Hỗ cảm"],ans:1,explain:"Cảm ứng điện từ Faraday"},
+{q:"Mắt cận thị cần kính:",opts:["Hội tụ","Phân kỳ","Phẳng","Trụ"],ans:1,explain:"Kính phân kỳ"},
+{q:"Công thức điện năng tiêu thụ:",opts:["A=U/I","A=U×I×t","A=U²/R","A=I²×R"],ans:1,explain:"A=U×I×t (J)"},
+{q:"Bước sóng ánh sáng tím so với đỏ:",opts:["Dài hơn","Ngắn hơn","Bằng nhau","Không liên quan"],ans:1,explain:"Tím ~380nm, đỏ ~700nm"}],9:[{q:"Vận tốc ánh sáng:",opts:["3×10⁶","3×10⁸","3×10¹⁰","3×10⁴"],ans:1,explain:"c≈3×10⁸ m/s"},{q:"Hiện tượng cảm ứng điện từ được phát hiện bởi:",opts:["Newton","Einstein","Faraday","Ohm"],ans:2,explain:"Faraday 1831"},{q:"Máy biến thế dựa trên:",opts:["Ohm","Cảm ứng điện từ","Hiệu ứng quang điện","Hiện tượng phản xạ"],ans:1,explain:"Cảm ứng điện từ"},{q:"U₁/U₂ = ?",opts:["n₁/n₂","n₂/n₁","n₁×n₂","n₁+n₂"],ans:0,explain:"n₁/n₂"},{q:"Điện năng đo bằng:",opts:["W","kW","kWh","A"],ans:2,explain:"kWh"},
+{q:"Sóng điện từ truyền được trong:",opts:["Chất rắn","Chân không","Chất lỏng","Tất cả"],ans:3,explain:"Truyền trong mọi môi trường kể cả chân không"},
+{q:"Công thức tính công:",opts:["A=F/s","A=F×s×cosα","A=F+s","A=m×g"],ans:1,explain:"A=F×s×cosα"},
+{q:"Hiện tượng khúc xạ ánh sáng xảy ra khi:",opts:["Phản xạ","Truyền qua mặt phân cách","Tán xạ","Nhiễu xạ"],ans:1,explain:"Ánh sáng qua mặt phân cách hai môi trường"},
+{q:"Điện thế đo bằng:",opts:["Ampe kế","Vôn kế","Ôm kế","Oát kế"],ans:1,explain:"Vôn kế (Voltmeter)"},
+{q:"Trọng lực tính bằng:",opts:["P=m/g","P=m+g","P=m×g","P=g/m"],ans:2,explain:"P=m×g"}],10:[{q:"Định luật bảo toàn năng lượng phát biểu:",opts:["Tự sinh","Chuyển từ dạng này sang dạng khác, không mất đi","Luôn tăng","Tự mất"],ans:1,explain:"Chuyển dạng"},{q:"Gia tốc trọng trường:",opts:["9,8 m/s","9,8 m/s²","10 m/s","10 m/s²"],ans:1,explain:"g≈9,8 m/s²"},{q:"Động năng:",opts:["mv","mv²","½mv²","2mv²"],ans:2,explain:"½mv²"},{q:"Định luật III Newton:",opts:["Cùng h, khác lớn","Ngược chiều, cùng lớn","Không PL","Lớn hơn"],ans:1,explain:"Bằng, ngược chiều"},{q:"Hiệu ứng Doppler xảy ra do:",opts:["Nguồn đứng yên","Chuyển động tương đối","Hiện tượng phản xạ","Nhiễu xạ"],ans:1,explain:"Chuyển động tương đối"},
+{q:"Định luật bảo toàn động lượng:",opts:["Chỉ tốc độ","Tổng động lượng hệ kín không đổi","Chỉ hướng","Chỉ khối lượng"],ans:1,explain:"Tổng động lượng hệ cô lập bảo toàn"},
+{q:"Thế năng đàn hồi:",opts:["mgh","½mv²","½kx²","kx"],ans:2,explain:"½kx²"},
+{q:"Chu kỳ dao động con lắc đơn phụ thuộc:",opts:["Khối lượng","Chiều dài dây","Biên độ","Cả ba"],ans:1,explain:"T=2π√(l/g)"},
+{q:"Vật rơi tự do gia tốc:",opts:["Tăng dần","Không đổi g","Giảm dần","Bằng 0"],ans:1,explain:"g≈9.8 m/s², không đổi"},
+{q:"Công thức tính áp suất thủy tĩnh:",opts:["P=ρgh","P=mgh","P=F/m","P=ρgV"],ans:0,explain:"P=ρgh"}],11:[{q:"Công thức E=kQ/r² mô tả đại lượng nào?",opts:["Từ trường","Điện trường","Từ thông qua mạch","Điện thế"],ans:1,explain:"Điện trường"},{q:"Từ thông được tính bằng công thức:",opts:["B.S","B.S.cosα","B/S","B²S"],ans:1,explain:"B.S.cosα"},{q:"Theo Faraday, suất điện động tỉ lệ với:",opts:["Từ thông qua mạch","Tốc độ biến thiên từ thông","Bình phương từ thông","Căn"],ans:1,explain:"ε=-dΦ/dt"},{q:"Hiệu ứng quang điện xảy ra khi:",opts:["Bước sóng dài","Tần số đủ lớn","T cao","U lớn"],ans:1,explain:"f ≥ f ngưỡng"},{q:"Công thức E=mc² cho thấy:",opts:["Khối lượng bằng năng lượng","Độ hụt khối chuyển hoá thành năng lượng","Ánh sáng biến thiên","Khối lượng điện tích"],ans:1,explain:"Độ hụt khối chuyển hoá thành năng lượng"},
+{q:"Tụ điện lưu trữ:",opts:["Điện tích","Từ trường","Điện trở","Công suất"],ans:0,explain:"Lưu trữ điện tích"},
+{q:"Cuộn cảm lưu trữ:",opts:["Điện tích","Năng lượng từ trường","Điện áp","Nhiệt năng"],ans:1,explain:"Năng lượng từ trường"},
+{q:"Điện trường đều có đặc điểm:",opts:["Thay đổi theo vị trí","Các đường sức song song cách đều","Hướng vào trong","Cường độ tăng dần"],ans:1,explain:"Giữa hai bản tụ phẳng"},
+{q:"Chu kỳ dao động điện từ LC:",opts:["T=2π√LC","T=2π/LC","T=2πLC","T=√LC/2π"],ans:0,explain:"T=2π√LC"},
+{q:"Sóng ngang có dao động:",opts:["Song song chiều truyền","Vuông góc chiều truyền","Xoắn ốc","Không dao động"],ans:1,explain:"Vuông góc với phương truyền sóng"}],12:[{q:"Bohr giải thích:",opts:["Hiệu ứng quang điện","Quang phổ H","Phóng xạ","Nhiễu xạ"],ans:1,explain:"Quang phổ hydro"},{q:"Alpha phát:",opts:["Electron","Positron","Hạt nhân He-4","Photon"],ans:2,explain:"⁴He"},{q:"Năng lượng liên kết hạt nhân lớn cho thấy:",opts:["Hạt nhân kém bền vững","Hạt nhân bền vững","Hạt nhân nặng hơn","Phóng xạ mạnh hơn"],ans:1,explain:"Bền vững"},{q:"Phản ứng nhiệt hạch là quá trình:",opts:["Phân tách hạt nhân nặng","Tổng hợp các hạt nhân nhẹ lại với nhau","Beta","Neutron"],ans:1,explain:"Tổng hợp hạt nhẹ"},{q:"KHV quang học phóng đại:",opts:["×10","×100","×1000","×10000"],ans:2,explain:"~×1000"},
+{q:"Hạt nhân nguyên tử gồm:",opts:["Electron và proton","Proton và neutron","Chỉ proton","Electron và neutron"],ans:1,explain:"Proton + Neutron"},
+{q:"Bức xạ gamma là:",opts:["Hạt alpha","Hạt beta","Sóng điện từ năng lượng cao","Neutron"],ans:2,explain:"Sóng điện từ bước sóng cực ngắn"},
+{q:"Hiện tượng quang điện ngoài phát ra:",opts:["Photon","Electron","Proton","Neutron"],ans:1,explain:"Electron quang điện"},
+{q:"Phản ứng phân hạch là:",opts:["Hạt nhẹ kết hợp","Hạt nặng vỡ ra","Beta phân rã","Alpha phân rã"],ans:1,explain:"Uranium/Plutonium vỡ ra"},
+{q:"Năng lượng photon E=?",opts:["hf","h/f","f/h","hf²"],ans:0,explain:"E=hf (h = hằng số Planck)"}]},
+  sinhhoc:{6:[{q:"Tế bào là đơn vị cơ bản vì:",opts:["Rất nhỏ","Thực hiện mọi chức năng sống","Nhiều nước","Có màng"],ans:1,explain:"Là đơn vị cấu trúc và chức năng cơ bản của sự sống"},{q:"Quang hợp xảy ra ở bào quan nào?",opts:["Ty thể","Trong lục lạp","Nhân","Ribôxôm"],ans:1,explain:"Trong lục lạp"},{q:"Thực vật hút CO₂ qua:",opts:["Rễ","Thân","Khí khổng","Hoa"],ans:2,explain:"Qua lỗ khí khổng lá"},{q:"Sinh vật phân giải xác chết:",opts:["Sản xuất","Tiêu thụ","Phân giải","Ký sinh"],ans:2,explain:"Nấm và vi khuẩn phân huỷ"},{q:"Hô hấp tế bào tạo:",opts:["O₂ & H₂O","CO₂, H₂O & ATP","Glucose","O₂ & ATP"],ans:1,explain:"Khí cacbonic, nước và năng lượng ATP"},
+{q:"Sinh vật nào thuộc nhóm sản xuất?",opts:["Thỏ","Sói","Cây xanh","Nấm"],ans:2,explain:"Thực vật tự tổng hợp chất hữu cơ"},
+{q:"Cơ quan quang hợp chính của cây:",opts:["Rễ","Thân","Lá","Hoa"],ans:2,explain:"Lá - chứa lục lạp"},
+{q:"Vi khuẩn thuộc nhóm:",opts:["Nhân thực","Nhân sơ","Virus","Nấm"],ans:1,explain:"Prokaryote - không có nhân hoàn chỉnh"},
+{q:"Tế bào động vật không có:",opts:["Nhân","Ty thể","Thành tế bào","Màng tế bào"],ans:2,explain:"Thành tế bào chỉ có ở thực vật"},
+{q:"Sinh sản vô tính tạo ra con:",opts:["Khác cha mẹ","Giống cha mẹ","Biến dị","Không giống"],ans:1,explain:"Giống hệt cha/mẹ về mặt di truyền"}],7:[{q:"Phân tử ADN có cấu trúc:",opts:["Mạch thẳng","Chuỗi đơn","Xoắn kép","Vòng đơn"],ans:2,explain:"Chuỗi xoắn kép"},{q:"Đơn phân protein:",opts:["Nucleotide","Amino acid","Glucose","Acid béo"],ans:1,explain:"Amino acid"},{q:"Nhóm máu ABO do:",opts:["Kháng nguyên protein trên hồng cầu","Màu máu","Kích thước","Số lượng bạch cầu"],ans:0,explain:"Kháng nguyên A và B trên hồng cầu"},{q:"Nguyên phân tạo:",opts:["1","2","4","8"],ans:1,explain:"2 tế bào con giống nhau"},{q:"Giảm phân tạo:",opts:["2","3","4","8"],ans:2,explain:"4 tế bào sinh dục (giao tử)"},
+{q:"Mã di truyền có bao nhiêu codon?",opts:["16","32","64","128"],ans:2,explain:"4³=64 codon"},
+{q:"ARN được tổng hợp từ:",opts:["Protein","ADN","Glucose","ATP"],ans:1,explain:"Phiên mã từ ADN khuôn"},
+{q:"Nhiễm sắc thể giới tính của nam:",opts:["XX","XY","YY","X0"],ans:1,explain:"Nam XY, nữ XX"},
+{q:"Tế bào hồng cầu người không có:",opts:["Hemoglobin","Màng tế bào","Nhân tế bào","Protein"],ans:2,explain:"Hồng cầu trưởng thành không có nhân"},
+{q:"Quá trình tổng hợp protein diễn ra ở:",opts:["Nhân","Lưới nội chất trơn","Ribosome","Ty thể"],ans:2,explain:"Ribosome"}],8:[{q:"Enzym là:",opts:["Lipid","Carbohydrate","Protein","Nucleic acid"],ans:2,explain:"Một loại protein có chức năng xúc tác"},{q:"Số nhiễm sắc thể ở người là:",opts:["23 cặp (46)","24 cặp","22 cặp","46 cặp"],ans:0,explain:"46 nhiễm sắc thể"},{q:"Insulin sản xuất ở:",opts:["Gan","Thận","Tụy","Tim"],ans:2,explain:"Tế bào đảo tuỵ trong tuyến tuỵ"},{q:"Tiêu hóa tinh bột bắt đầu ở:",opts:["Dạ dày","Ruột non","Miệng","Thực quản"],ans:2,explain:"Enzyme amylase trong nước bọt bắt đầu tiêu hoá"},{q:"Miễn dịch bảo vệ bằng:",opts:["Hormone","Tiêu diệt mầm bệnh","Lọc máu","Tiêu hóa"],ans:1,explain:"Sinh ra kháng thể để tiêu diệt mầm bệnh"},
+{q:"Hệ tuần hoàn kép có ở:",opts:["Cá","Lưỡng cư","Thú và chim","Tôm"],ans:2,explain:"Vòng tuần hoàn phổi và vòng đại tuần hoàn"},
+{q:"Chức năng chính của gan:",opts:["Bơm máu","Lọc và khử độc","Tiêu hóa cơ học","Hô hấp"],ans:1,explain:"Khử độc, dự trữ glycogen"},
+{q:"Nơron thần kinh truyền tín hiệu dạng:",opts:["Hóa học","Cơ học","Điện hóa","Nhiệt"],ans:2,explain:"Xung điện và chất dẫn truyền thần kinh"},
+{q:"Phản xạ không điều kiện là:",opts:["Học được","Bẩm sinh","Điều kiện hóa","Ý thức"],ans:1,explain:"Bẩm sinh, không cần học"},
+{q:"Hormone insulin điều tiết:",opts:["Canxi","Đường huyết","Huyết áp","Nhiệt độ"],ans:1,explain:"Hạ glucose máu"}],9:[{q:"Quy luật phân li của Mendel phát biểu:",opts:["Gen độc lập","Các allele tách nhau khi tạo giao tử","Trội át lặn","Gen nằm trên nhiễm sắc thể"],ans:1,explain:"Mỗi cặp allele tách ra khi hình thành giao tử"},{q:"Đột biến gen là:",opts:["Thay đổi kiểu hình","Biến đổi trình tự nucleotide","Thay đổi số lượng nhiễm sắc thể","Biến đổi cấu trúc nhiễm sắc thể"],ans:1,explain:"Thay thế hoặc mất nucleotide"},{q:"Bệnh Down có NST:",opts:["45","46","47","48"],ans:2,explain:"Thừa nhiễm sắc thể 21 (Trisomy 21)"},{q:"Codon gồm:",opts:["1","2","3","4"],ans:2,explain:"Ba nucleotide liên tiếp"},{q:"Theo Darwin, tiến hóa dựa vào:",opts:["Đột biến theo chỉ định","Chọn lọc tự nhiên","Lai tạo","Thích nghi"],ans:1,explain:"Chọn lọc tự nhiên tác động qua vòng đời"},
+{q:"Kiểu gen Aa × Aa cho tỉ lệ kiểu hình:",opts:["1:1","1:2:1","3:1","1:1:1:1"],ans:2,explain:"3 trội : 1 lặn"},
+{q:"Đột biến NST là:",opts:["Thay đổi nucleotide","Thay đổi số/cấu trúc NST","Thay đổi protein","Thay đổi ARN"],ans:1,explain:"Đột biến số lượng hoặc cấu trúc NST"},
+{q:"Hiện tượng ưu thế lai do:",opts:["Đột biến","Tổ hợp gen dị hợp tử","Chọn lọc","Lai xa"],ans:1,explain:"Heterosis - dị hợp tử nhiều locus"},
+{q:"Nguyên tắc bổ sung ADN: A-T, G-C vì:",opts:["Cùng kích thước","Liên kết hydrogen phù hợp","Cùng điện tích","Ngẫu nhiên"],ans:1,explain:"Số liên kết H phù hợp: A=T(2H), G≡C(3H)"},
+{q:"Tiến hóa nhỏ xảy ra ở cấp độ:",opts:["Quần xã","Quần thể","Cá thể","Hệ sinh thái"],ans:1,explain:"Biến đổi tần số allele trong quần thể"}],10:[{q:"ATP là:",opts:["Amino Tri P","Adenosine Triphosphate","Adenine TP","Acid Total"],ans:1,explain:"Phân tử cung cấp năng lượng cho tế bào"},{q:"Chuỗi truyền electron diễn ra ở:",opts:["Bào tương","Nhân","Màng trong ty thể","Lưới nội chất"],ans:2,explain:"Màng trong của ty thể"},{q:"Pha sáng của quang hợp diễn ra ở:",opts:["Stroma","Màng thylakoid trong lục lạp","Bào tương","Nhân"],ans:1,explain:"Màng thylakoid trong lục lạp"},{q:"Tế bào T gây độc có chức năng:",opts:["Sinh ra kháng thể để tiêu diệt mầm bệnh","Tiêu diệt tế bào bị nhiễm","Trình diện kháng nguyên","Điều hoà"],ans:1,explain:"Tế bào CD8+ tiêu diệt tế bào bị nhiễm"},{q:"Virus sinh sản bằng cách:",opts:["Phân đôi","Sử dụng bộ máy tế bào chủ","Tự tổng hợp","Nẩy chồi"],ans:1,explain:"Virus cần xâm nhập tế bào chủ để nhân lên"},
+{q:"Chu trình Krebs diễn ra ở:",opts:["Bào tương","Ma trận ty thể","Màng thylakoid","Nhân"],ans:1,explain:"Ma trận (matrix) ty thể"},
+{q:"Sản phẩm của pha tối quang hợp:",opts:["ATP","O₂","Glucose","H₂O"],ans:2,explain:"Chu trình Calvin tạo G3P → Glucose"},
+{q:"Hệ miễn dịch thích ứng đặc hiệu nhờ:",opts:["Đại thực bào","Tế bào T và B","Bạch cầu trung tính","Tiểu cầu"],ans:1,explain:"Lympho T và B tạo đáp ứng đặc hiệu"},
+{q:"Plasmid là:",opts:["Nhiễm sắc thể vi khuẩn","ADN vòng nhỏ ngoài NST","Protein","ARN"],ans:1,explain:"ADN vòng nhỏ ở vi khuẩn"},
+{q:"Enzyme restriction dùng để:",opts:["Nối ADN","Cắt ADN tại trình tự đặc hiệu","Sao chép ADN","Phiên mã"],ans:1,explain:"Cắt ADN tại điểm nhận biết đặc hiệu"}],11:[{q:"Ethylene gây:",opts:["Kéo dài tế bào","Thúc quả chín và rụng lá","Ra hoa","Nảy mầm"],ans:1,explain:"Thúc quả chín và rụng lá"},{q:"Hệ thần kinh giao cảm có chức năng:",opts:["Nghỉ ngơi","Điều hoà phản ứng khẩn cấp","Ngủ","Tiêu hoá"],ans:1,explain:"Điều hoà phản ứng chiến đấu hoặc bỏ chạy"},{q:"Thụ tinh kép tạo:",opts:["Chỉ phôi","Phôi và nội nhũ","Chỉ nội nhũ","Hạt phấn"],ans:1,explain:"Hình thành phôi và nội nhũ"},{q:"Quần xã sinh vật là:",opts:["Cùng loài","Tập hợp nhiều quần thể khác loài","Toàn bộ sinh vật trong khu vực","Môi trường sống"],ans:1,explain:"Tập hợp nhiều quần thể của các loài khác nhau"},{q:"Chu kỳ nitơ quan trọng vì:",opts:["Làm mát","Tổng hợp protein","Khí nhà kính","Nguồn năng lượng"],ans:1,explain:"Tổng hợp protein và axit nucleic"},
+{q:"Auxin ảnh hưởng đến:",opts:["Ra hoa","Kéo dài tế bào và hướng sáng","Chín quả","Nảy mầm"],ans:1,explain:"IAA - kéo dài, ưu thế đỉnh, hướng quang"},
+{q:"Động vật biến nhiệt (poikilotherm):",opts:["Duy trì thân nhiệt ổn định","Thân nhiệt phụ thuộc môi trường","Chỉ sống ở nhiệt đới","Không có trao đổi chất"],ans:1,explain:"Cá, ếch, bò sát..."},
+{q:"Thụ phấn chéo có lợi vì:",opts:["Dễ thực hiện","Tăng đa dạng di truyền","Tiết kiệm phấn","Không cần côn trùng"],ans:1,explain:"Tăng biến dị tổ hợp"},
+{q:"Quan hệ cạnh tranh giữa các loài dẫn đến:",opts:["Cả hai cùng lợi","Loài yếu hơn bị loại bỏ hoặc cách ly ổ sinh thái","Cả hai cùng hại","Không ảnh hưởng"],ans:1,explain:"Nguyên lý loại trừ cạnh tranh"},
+{q:"Sinh thái học nghiên cứu:",opts:["Tế bào","Mối quan hệ sinh vật-môi trường","Gen","Protein"],ans:1,explain:"Tương tác sinh vật và môi trường sống"}],12:[{q:"Công nghệ CRISPR-Cas9 dùng để:",opts:["Đọc ADN","Chỉnh sửa trực tiếp trình tự gen","Vaccine","Nhân bản"],ans:1,explain:"Chỉnh sửa trực tiếp trình tự gen"},{q:"Tế bào gốc đa năng có khả năng:",opts:["Chỉ có khả năng phân chia","Có khả năng biệt hóa thành nhiều loại tế bào khác nhau","Không phân hóa","Chỉ máu"],ans:1,explain:"Có khả năng biệt hóa thành nhiều loại tế bào khác nhau"},{q:"Kháng sinh tiêu diệt vi khuẩn bằng cách:",opts:["Phá nhân","Ức chế tổng hợp thành tế bào, protein, ADN","Tấn công tế bào chủ","Sinh ra kháng thể để tiêu diệt mầm bệnh"],ans:1,explain:"Ức chế tổng hợp thành tế bào, ribosome 70S và ADN"},{q:"Chọn lọc tự nhiên tác động lên:",opts:["Kiểu gen","Kiểu hình","ADN","NST"],ans:1,explain:"Thông qua kiểu hình"},{q:"Hệ sinh thái bền vững cần:",opts:["Chỉ SV","Đa dạng sinh học và chu trình vật chất","Nhiều loài động thực vật","Không có sinh vật phân giải"],ans:1,explain:"Đa dạng sinh học và chu trình vật chất"},
+{q:"Liệu pháp gen là:",opts:["Vaccine","Đưa gen bình thường vào tế bào bệnh","Kháng sinh","Hóa trị"],ans:1,explain:"Thay thế hoặc bổ sung gen bị lỗi"},
+{q:"PCR dùng để:",opts:["Giải trình tự","Nhân bản đoạn ADN","Biểu hiện gen","Chỉnh sửa gen"],ans:1,explain:"Polymerase Chain Reaction - khuếch đại ADN"},
+{q:"Sinh vật biến đổi gen (GMO) được tạo ra bằng:",opts:["Lai tạo tự nhiên","Đột biến tự phát","Chuyển gen từ loài khác","Chọn lọc nhân tạo"],ans:2,explain:"Chuyển gen bằng công nghệ DNA tái tổ hợp"},
+{q:"Đa dạng sinh học bao gồm:",opts:["Chỉ số loài","Gen, loài và hệ sinh thái","Chỉ môi trường","Chỉ thực vật"],ans:1,explain:"Ba cấp độ: gen, loài, hệ sinh thái"},
+{q:"Sinh thái học phục hồi nhằm:",opts:["Khai thác tài nguyên","Phục hồi hệ sinh thái bị suy thoái","Tăng dân số","Công nghiệp hóa"],ans:1,explain:"Khôi phục hệ sinh thái bị tổn thương"}]},
+  hoahoc:{6:[{q:"Nước công thức:",opts:["H₂O₂","H₂O","HO","H₃O"],ans:1,explain:"H₂O"},{q:"Kim loại nhẹ nhất trong bảng tuần hoàn là:",opts:["Sắt","Nhôm","Vàng","Liti"],ans:3,explain:"Li: 0,53g/cm³"},{q:"Muối ăn:",opts:["NaOH","NaCl","Na₂O","NaHCO₃"],ans:1,explain:"NaCl"},{q:"Chất dẫn điện khi tan:",opts:["Đường","Cát","Muối ăn","Dầu"],ans:2,explain:"Na⁺ + Cl⁻"},{q:"Khí nhiều nhất không khí:",opts:["Oxy","CO₂","Nitơ","Argon"],ans:2,explain:"N₂ ~78%"},
+{q:"Khí oxygen chiếm bao nhiêu % không khí?",opts:["10%","21%","78%","1%"],ans:1,explain:"~21%"},
+{q:"Phản ứng cháy cần:",opts:["Nước","Oxygen","Nitrogen","CO₂"],ans:1,explain:"O₂ + nhiên liệu + nhiệt độ"},
+{q:"Chất nào là hợp chất?",opts:["Fe","O₂","H₂O","N₂"],ans:2,explain:"H₂O gồm H và O"},
+{q:"Khối lượng mol H₂O:",opts:["10g","18g","16g","20g"],ans:1,explain:"2+16=18 g/mol"},
+{q:"Dung dịch bazơ có màu gì với quỳ tím?",opts:["Đỏ","Xanh","Tím","Không đổi"],ans:1,explain:"Bazơ → quỳ tím hóa xanh"}],7:[{q:"Nguyên tử gồm:",opts:["p + n","p + n + e","Chỉ e","Photon"],ans:1,explain:"Hạt nhân + electron"},{q:"Proton của Carbon:",opts:["2","6","12","14"],ans:1,explain:"Z=6"},{q:"Phản ứng tỏa nhiệt:",opts:["Hấp thụ nhiệt","Giải phóng nhiệt","Cần T cao","Không liên quan"],ans:1,explain:"Phản ứng giải phóng nhiệt ra môi trường"},{q:"Axit có pH:",opts:["= 7","< 7","> 7","= 14"],ans:1,explain:"pH < 7"},{q:"Kim loại nào phản ứng mạnh nhất với nước?",opts:["Fe","Cu","Na","Au"],ans:2,explain:"2Na + 2H₂O → 2NaOH + H₂ bay lên"},
+{q:"Nguyên tố có số proton = 8 là:",opts:["Carbon","Nitrogen","Oxygen","Neon"],ans:2,explain:"O - Z=8"},
+{q:"Liên kết ion hình thành giữa:",opts:["Hai phi kim","Kim loại và phi kim","Hai kim loại","Khí hiếm"],ans:1,explain:"Chuyển electron từ KL sang PK"},
+{q:"Bazơ khi tan tạo ra:",opts:["H⁺","OH⁻","Na⁺","Cl⁻"],ans:1,explain:"Ion hydroxide OH⁻"},
+{q:"Oxit axit là:",opts:["CO","CO₂","FeO","Na₂O"],ans:1,explain:"CO₂ + H₂O → H₂CO₃"},
+{q:"Phản ứng trung hòa là:",opts:["Axit + Muối","Axit + Bazơ → Muối + Nước","Bazơ + Muối","KL + Axit"],ans:1,explain:"Axit + Bazơ → Muối + H₂O"}],8:[{q:"Phản ứng Fe + HCl → FeCl₂ + H₂ là loại phản ứng gì?",opts:["Phản ứng trao đổi","Thế","Phản ứng phân huỷ","Phản ứng hoá hợp"],ans:1,explain:"Phản ứng thế, kim loại đẩy hydro ra khỏi axit"},{q:"Nhóm VIIA:",opts:["Nhóm kim loại kiềm","Kim loại kiềm thổ","Halogen","Khí hiếm"],ans:2,explain:"F, Cl, Br, I"},{q:"Quá trình oxy hóa là:",opts:["Nhận e","Nhường e","Nhận H⁺","Nhường H⁺"],ans:1,explain:"Quá trình nhường electron"},{q:"Axit sunfuric:",opts:["HCl","HNO₃","H₂SO₄","H₃PO₄"],ans:2,explain:"H₂SO₄"},{q:"FeSO₄:",opts:["Fe(III) sunfat","Fe(II) sunfat","Fe sunfit","Fe sunfua"],ans:1,explain:"Fe hóa trị II"},
+{q:"Số oxi hóa của O trong H₂O:",opts:["+2","-2","0","+1"],ans:1,explain:"O thường có số oxi hóa -2"},
+{q:"Điều kiện phản ứng thế halogen:",opts:["Đun nóng","Chiếu sáng","Xúc tác axit","Bazơ"],ans:1,explain:"Phản ứng thế với ánh sáng"},
+{q:"Tốc độ phản ứng tăng khi:",opts:["Giảm nồng độ","Giảm nhiệt độ","Tăng nhiệt độ","Tăng thể tích"],ans:2,explain:"T tăng → va chạm hiệu quả tăng"},
+{q:"Kim loại nào đẩy được Fe khỏi muối?",opts:["Cu","Ag","Au","Zn"],ans:3,explain:"Zn mạnh hơn Fe"},
+{q:"NH₃ là:",opts:["Axit","Bazơ yếu","Muối","Oxit"],ans:1,explain:"NH₃ + H₂O ⇌ NH₄⁺ + OH⁻"}],9:[{q:"Ankan:",opts:["CₙH₂ₙ","CₙH₂ₙ₊₂","CₙH₂ₙ₋₂","CₙHₙ"],ans:1,explain:"CₙH₂ₙ₊₂"},{q:"Etanol:",opts:["CH₄","C₂H₅OH","CH₃OH","C₆H₁₂O₆"],ans:1,explain:"C₂H₅OH"},{q:"Trùng hợp tạo:",opts:["Monomer","Polyme","Dimer","Ion"],ans:1,explain:"n monomer → polyme"},{q:"Chất béo là este của:",opts:["Axetic+rượu","Glycerol+acid béo","Glucose+acid","Fructose+acid"],ans:1,explain:"Este ba lần của glycerol với các axit béo"},{q:"Glucose:",opts:["C₁₂H₂₂O₁₁","C₆H₁₂O₆","C₂H₅OH","CH₃COOH"],ans:1,explain:"C₆H₁₂O₆"},
+{q:"Alkene có đặc điểm:",opts:["Chỉ liên kết đơn","Có một liên kết đôi C=C","Liên kết ba","Vòng thơm"],ans:1,explain:"CₙH₂ₙ, liên kết đôi C=C"},
+{q:"Phản ứng cộng đặc trưng cho:",opts:["Ankan","Anken và ankin","Benzen","Axit"],ans:1,explain:"Liên kết π dễ tham gia phản ứng cộng"},
+{q:"Axit acetic (giấm):",opts:["HCOOH","CH₃COOH","C₂H₅OH","CH₃CHO"],ans:1,explain:"CH₃COOH"},
+{q:"Saccharose (đường mía) thủy phân cho:",opts:["Chỉ glucose","Glucose + fructose","Chỉ fructose","Galactose"],ans:1,explain:"C₁₂H₂₂O₁₁ → C₆H₁₂O₆ + C₆H₁₂O₆"},
+{q:"Protein bị biến tính khi:",opts:["Tan trong nước","Đun nóng hoặc axit mạnh","Làm lạnh","Pha loãng"],ans:1,explain:"Cấu trúc bậc cao bị phá vỡ"}],10:[{q:"Liên kết CHT phân cực khi:",opts:["NTử giống","Âm điện khác","Có e tự do","Có ion"],ans:1,explain:"Điện tử bị kéo về phía nguyên tử có độ âm điện cao hơn"},{q:"Entropy đo:",opts:["Năng lượng","Hỗn loạn","T","P"],ans:1,explain:"Mức độ hỗn loạn hoặc mất trật tự của hệ"},{q:"e max lớp L:",opts:["2","8","18","32"],ans:1,explain:"8"},{q:"Kim loại kiềm tác dụng với nước tạo ra:",opts:["Oxit kim loại","Bazơ và khí hydro","Axit và khí hydro","Muối và khí hydro"],ans:1,explain:"NaOH + H₂"},{q:"Dung dịch đệm có tác dụng:",opts:["Tăng pH","Giảm pH","Duy trì pH","Loại axit"],ans:2,explain:"Duy trì độ pH ổn định khi thêm axit hoặc bazơ"},
+{q:"Quy tắc octet nói về:",opts:["8 neutron","8 electron lớp ngoài cùng","8 proton","8 lớp"],ans:1,explain:"8e ngoài cùng - cấu hình bền khí hiếm"},
+{q:"Độ âm điện F so với O:",opts:["Nhỏ hơn","Lớn hơn","Bằng nhau","Không so được"],ans:1,explain:"F = 4.0, cao nhất bảng tuần hoàn"},
+{q:"Nhiệt tạo thành chuẩn của đơn chất bền:",opts:["Dương","Âm","Bằng 0","Thay đổi"],ans:2,explain:"Quy ước = 0"},
+{q:"Dung dịch đệm acetate gồm:",opts:["CH₃COOH + HCl","CH₃COOH + CH₃COONa","NaOH + HCl","CH₃COONa + NaCl"],ans:1,explain:"Axit yếu + muối của nó"},
+{q:"Phản ứng oxi hóa khử nhận biết qua:",opts:["Kết tủa","Thay đổi số oxi hóa","Màu sắc","Nhiệt độ"],ans:1,explain:"Thay đổi số oxi hóa của nguyên tố"}],11:[{q:"Benzene cấu trúc:",opts:["Mạch thẳng","Vòng 6C π liên hợp","Tam giác","Hình vuông"],ans:1,explain:"Điện tử pi được giải toả trên toàn vòng"},{q:"Phản ứng thế electrophile xảy ra ở:",opts:["Ankan","Benzene","Anken","Aldehyde"],ans:1,explain:"Halogen hóa"},{q:"Andehyde khi bị oxy hóa tạo thành:",opts:["Rượu","Axit COOH","Xeton","Ete"],ans:1,explain:"Andhyde bị oxy hoá thành axit carboxylic"},{q:"Amino acid có hai nhóm chức đặc trưng:",opts:["OH & CHO","NH₂ & COOH","SH & OH","COOH & CHO"],ans:1,explain:"Nhóm amin và nhóm carboxyl"},{q:"Nilon-6,6 là loại polyme:",opts:["PE","PS","Polyamide","Polyester"],ans:2,explain:"Polyme polyamide tổng hợp nhân tạo"},
+{q:"Cơ chế SE (thế electrophile) ở benzen:",opts:["Cộng vào vòng","Thế H bằng electrophile","Phá vòng","Khử"],ans:1,explain:"Giữ nguyên vòng thơm"},
+{q:"Aldehyde cho phản ứng tráng gương vì:",opts:["Có nhóm -OH","Có nhóm -CHO (khử)","Có nhóm C=O ketone","Có vòng thơm"],ans:1,explain:"Nhóm -CHO có tính khử"},
+{q:"Ester hóa là phản ứng giữa:",opts:["Hai axit","Axit + rượu","Hai rượu","Axit + muối"],ans:1,explain:"RCOOH + R'OH ⇌ RCOOR' + H₂O"},
+{q:"Polystyrene (PS) tạo từ:",opts:["Etylene","Styrene","Propylene","Vinyl chloride"],ans:1,explain:"Trùng hợp styrene C₈H₈"},
+{q:"Glucosamine là:",opts:["Chỉ đường","Amino sugar","Chỉ amino acid","Lipid"],ans:1,explain:"Đường có nhóm amine"}],12:[{q:"Điện phân NaCl nóng chảy thu được:",opts:["Na + Cl₂","NaOH + Cl₂","NaOH + H₂","NaCl + H₂O"],ans:0,explain:"Natri thoát ra ở catốt, khí clo thoát ra ở anốt"},{q:"Kim loại nào được điều chế bằng điện phân nóng chảy?",opts:["Sắt và đồng","Nhôm, natri, magie","Vàng và bạc","Kẽm và chì"],ans:1,explain:"KL hoạt động mạnh"},{q:"Ăn mòn điện hóa xảy ra khi:",opts:["Một kim loại tiếp xúc với axit","Hai kim loại khác nhau tiếp xúc trong dung dịch điện li","Đốt nóng","O₂"],ans:1,explain:"Hình thành cặp điện cực galvanic"},{q:"Thép là:",opts:["Sắt và đồng","Sắt và cacbon","Sắt và niken","Sắt và crom"],ans:1,explain:"Hợp kim của sắt và cacbon"},{q:"Xà phòng tẩy nhờ:",opts:["Tính axit","Cấu trúc lưỡng cực","Kiềm","Enzyme"],ans:1,explain:"Phân tử có đầu ưa nước và đuôi kỵ nước"},
+{q:"Pin nhiên liệu hydrogen tạo ra:",opts:["CO₂ và năng lượng","H₂O và năng lượng","CO và năng lượng","O₂ và năng lượng"],ans:1,explain:"H₂ + ½O₂ → H₂O + điện năng"},
+{q:"Hóa học xanh nhằm:",opts:["Tăng sản xuất","Giảm ô nhiễm hóa chất","Tăng năng suất","Hạ giá thành"],ans:1,explain:"12 nguyên tắc hóa học xanh"},
+{q:"Silic là vật liệu quan trọng vì:",opts:["Dẫn điện tốt","Bán dẫn - dùng trong chip","Cứng nhất","Nhẹ nhất"],ans:1,explain:"Semiconductor cho ngành điện tử"},
+{q:"Titan (Ti) dùng nhiều vì:",opts:["Rẻ tiền","Nhẹ, bền, chống ăn mòn","Dẫn điện tốt","Dễ gia công"],ans:1,explain:"Hàng không, y tế, kiến trúc"},
+{q:"Nano vật liệu đặc biệt vì:",opts:["Kích thước lớn","Tính chất thay đổi ở cỡ nano","Dẫn điện kém","Không phản ứng"],ans:1,explain:"1-100nm: diện tích bề mặt/thể tích rất lớn"}]},
+  tinhoc:{6:[{q:"Đơn vị nhỏ nhất lưu trữ:",opts:["Byte","Kilobyte","Bit","Megabyte"],ans:2,explain:"Bit = 0 hoặc 1"},{q:"1 Byte = ? bit",opts:["4","8","16","32"],ans:1,explain:"8 bit"},{q:"CPU viết tắt:",opts:["Central Power Unit","Central Processing Unit","Computer Power Unit","Core Processing Unit"],ans:1,explain:"Bộ xử lý trung tâm"},{q:"Hệ điều hành phổ biến nhất hiện nay:",opts:["Excel","Windows","Word","Chrome"],ans:1,explain:"Windows"},{q:".docx là file của:",opts:["Excel","PowerPoint","Word","Notepad"],ans:2,explain:"Microsoft Word"},
+{q:"1 Kilobyte = ? byte",opts:["100","512","1024","2000"],ans:2,explain:"1KB = 1024 bytes"},
+{q:"Phần mềm nào dùng để duyệt web?",opts:["Word","Excel","Chrome","Photoshop"],ans:2,explain:"Trình duyệt web"},
+{q:"Bàn phím, chuột là thiết bị:",opts:["Xuất","Nhập","Lưu trữ","Xử lý"],ans:1,explain:"Input devices"},
+{q:"Màn hình, máy in là thiết bị:",opts:["Nhập","Xuất","Lưu trữ","Xử lý"],ans:1,explain:"Output devices"},
+{q:"Tắt máy tính đúng cách là:",opts:["Rút điện","Shutdown trong OS","Giữ nút nguồn","Tháo pin"],ans:1,explain:"Shutdown để lưu dữ liệu an toàn"}],7:[{q:"Internet được định nghĩa là:",opts:["Phần mềm","Mạng máy tính toàn cầu","Hệ điều hành","Thiết bị"],ans:1,explain:"Mạng lưới kết nối máy tính trên toàn thế giới"},{q:"HTML là viết tắt của:",opts:["Ngôn ngữ lập trình","Đánh dấu siêu văn bản","Truy vấn","Hệ thống"],ans:1,explain:"Ngôn ngữ đánh dấu siêu văn bản (HyperText Markup Language)"},{q:"RAM là loại bộ nhớ:",opts:["Dài hạn","Tạm thời","Chỉ đọc","Ngoài"],ans:1,explain:"Dữ liệu bị mất khi tắt nguồn"},{q:"Virus máy tính là:",opts:["Lỗi phần cứng","Phần mềm độc hại tự sao chép","Bụi","Lỗi điện"],ans:1,explain:"Phần mềm độc hại tự nhân bản"},{q:"Thuật toán được định nghĩa là:",opts:["Ngôn ngữ","Dãy các bước có thứ tự để giải quyết vấn đề","Phần mềm","Kiểu dữ liệu"],ans:1,explain:"Dãy các bước được sắp xếp theo thứ tự để giải quyết vấn đề"},
+{q:"Email là viết tắt của:",opts:["Easy mail","Electronic mail","Express mail","Every mail"],ans:1,explain:"Thư điện tử"},
+{q:"Tệp .mp3 là loại file:",opts:["Hình ảnh","Âm thanh","Video","Văn bản"],ans:1,explain:"Định dạng audio"},
+{q:"Copy file dùng phím tắt:",opts:["Ctrl+X","Ctrl+V","Ctrl+C","Ctrl+Z"],ans:2,explain:"Ctrl+C = Copy"},
+{q:"Ổ cứng HDD khác SSD ở:",opts:["Màu sắc","HDD dùng đĩa từ, SSD dùng flash","Kết nối","Giá tiền"],ans:1,explain:"HDD cơ học, SSD bộ nhớ flash"},
+{q:"Mật khẩu mạnh phải có:",opts:["Chỉ số","Chỉ chữ","Chữ hoa, thường, số, ký tự đặc biệt","Tên của bạn"],ans:2,explain:"Kết hợp nhiều loại ký tự"}],8:[{q:"Vòng lặp nào chạy khi điều kiện đúng?",opts:["for","while","do-while","repeat"],ans:1,explain:"while"},{q:"Cấu trúc dữ liệu LIFO (vào sau ra trước) là:",opts:["Queue","Stack","Array","Linked List"],ans:1,explain:"Stack"},{q:"Hệ nhị phân:",opts:["0,1,2","0,1","0-7","0-9"],ans:1,explain:"0 và 1"},{q:"1010₂ = ?",opts:["8","10","12","14"],ans:1,explain:"8+2=10"},{q:"Kiểu văn bản:",opts:["Integer","Float","String","Boolean"],ans:2,explain:"String"},
+{q:"Cấu trúc dữ liệu FIFO (vào trước ra trước) là:",opts:["Stack","Queue","Tree","Graph"],ans:1,explain:"Queue (hàng đợi)"},
+{q:"Hàm trong lập trình dùng để:",opts:["Lưu trữ","Tái sử dụng code","Hiển thị","Kết nối"],ans:1,explain:"Đóng gói code tái sử dụng"},
+{q:"1111₂ = ?",opts:["13","14","15","16"],ans:2,explain:"8+4+2+1=15"},
+{q:"Array (mảng) lưu trữ:",opts:["Một giá trị","Nhiều giá trị cùng kiểu","Chuỗi ký tự","Hàm"],ans:1,explain:"Tập hợp phần tử cùng kiểu"},
+{q:"Kiểu dữ liệu boolean chỉ có:",opts:["0 và 1","True và False","Yes và No","On và Off"],ans:1,explain:"True/False"}],9:[{q:"SQL được dùng để:",opts:["Tạo trang web","Quản lý cơ sở dữ liệu","Lập trình hệ thống","Đồ họa"],ans:1,explain:"Ngôn ngữ truy vấn dùng để thao tác cơ sở dữ liệu"},{q:"SELECT:",opts:["Xóa","Đọc dữ liệu","Cập nhật","Tạo bảng"],ans:1,explain:"Đọc"},{q:"Mạng LAN là viết tắt của:",opts:["Toàn cầu","Cục bộ","Không dây","Internet"],ans:1,explain:"Mạng máy tính trong phạm vi địa lý giới hạn"},{q:"HTTPS khác HTTP ở điểm nào?",opts:["Nhanh hơn","Sử dụng mã hóa SSL/TLS","Tiêu thụ ít băng thông hơn","Email"],ans:1,explain:"Bảo mật"},{q:"Đệ quy trong lập trình là:",opts:["Vòng for","Hàm tự gọi lại chính nó","Mảng","Biến toàn cục"],ans:1,explain:"Tự gọi lại"},
+{q:"JOIN trong SQL dùng để:",opts:["Xóa dữ liệu","Kết hợp dữ liệu từ nhiều bảng","Tạo bảng","Cập nhật"],ans:1,explain:"Kết hợp records từ nhiều bảng"},
+{q:"IP address có dạng:",opts:["Chữ cái","4 nhóm số 0-255","Mã hex","URL"],ans:1,explain:"IPv4: x.x.x.x (0-255)"},
+{q:"Phần mềm mã nguồn mở là:",opts:["Miễn phí duy nhất","Code công khai, tự do sửa đổi","Không có bản quyền","Chỉ dùng trên Linux"],ans:1,explain:"Open source - mã nguồn công khai"},
+{q:"Cache giúp máy tính:",opts:["Lưu trữ dài hạn","Truy cập dữ liệu thường dùng nhanh hơn","Kết nối mạng","Xử lý đồ họa"],ans:1,explain:"Bộ nhớ đệm tốc độ cao"},
+{q:"Mã hóa đối xứng dùng:",opts:["Hai khóa khác nhau","Cùng một khóa mã hóa/giải mã","Không cần khóa","Khóa công khai"],ans:1,explain:"AES, DES - cùng khóa"}],10:[{q:"O(n log n):",opts:["Tìm tuyến tính","Nổi bọt","Merge Sort","Tìm nhị phân"],ans:2,explain:"Merge & Quick Sort"},{q:"Python là:",opts:["Biên dịch","Thông dịch","Hợp ngữ","Máy"],ans:1,explain:"Ngôn ngữ lập trình thông dịch, chạy từng dòng"},{q:"Trong cây tìm kiếm nhị phân, nút bên trái:",opts:["Lớn hơn cha","Nhỏ hơn cha","Bằng cha","Ngẫu nhiên"],ans:1,explain:"Nút bên trái nhỏ hơn cha, nút bên phải lớn hơn cha"},{q:"Mô hình TCP/IP gồm bao nhiêu tầng?",opts:["4","5","7","3"],ans:0,explain:"Bốn tầng: giao diện mạng, liên mạng, giao vận và ứng dụng"},{q:"Thuật toán RSA dựa trên:",opts:["Sắp xếp","Phân tích số nguyên tố","Tìm kiếm","Đồ thị"],ans:1,explain:"Bài toán phân tích số thành nhân tử nguyên tố rất khó"},
+{q:"Độ phức tạp O(1) nghĩa là:",opts:["Chạy 1 bước","Thời gian không đổi bất kể input","Chạy nhanh nhất","Dùng 1 bộ nhớ"],ans:1,explain:"Constant time complexity"},
+{q:"Kiến trúc MVC gồm:",opts:["Model-View-Controller","Main-View-Create","Method-Value-Class","Module-Verify-Connect"],ans:0,explain:"Model-View-Controller"},
+{q:"Git dùng để:",opts:["Soạn thảo code","Quản lý phiên bản code","Triển khai ứng dụng","Debug"],ans:1,explain:"Version Control System"},
+{q:"API REST sử dụng giao thức:",opts:["FTP","SMTP","HTTP/HTTPS","TCP trực tiếp"],ans:2,explain:"HTTP methods: GET, POST, PUT, DELETE"},
+{q:"Kiểu dữ liệu Float khác Integer ở:",opts:["Kích thước","Có phần thập phân","Tốc độ","Bộ nhớ"],ans:1,explain:"Float có phần thập phân"}],11:[{q:"Trí tuệ nhân tạo thuộc lĩnh vực:",opts:["Vật lý","Khoa học máy tính","Hóa học","Sinh học"],ans:1,explain:"Computer Science"},{q:"Học máy (Machine Learning) là:",opts:["Tự học từ dữ liệu","Lập trình thủ công cho từng trường hợp","Phần cứng cố định","Mạng"],ans:0,explain:"Tự học và cải thiện từ dữ liệu mà không cần lập trình tường minh"},{q:"Đặc trưng 3V của Big Data gồm:",opts:["Volume, Velocity, Variety","Value, Vision, Variety","Volume, Value, Vision","Velocity, Value, Volume"],ans:0,explain:"Khối lượng lớn, tốc độ cao và đa dạng định dạng dữ liệu"},{q:"Công nghệ Blockchain là:",opts:["Hệ thống lưu trữ tệp","Sổ cái phân tán không thể thay đổi","Mạng xã hội","Hệ điều hành"],ans:1,explain:"Sổ cái phân tán không thể bị thay đổi"},{q:"Điện toán đám mây là:",opts:["Phần cứng vật lý tại chỗ","Dịch vụ qua internet","Phần mềm đóng gói truyền thống","LAN"],ans:1,explain:"Ba mô hình: hạ tầng dưới dạng dịch vụ, nền tảng và phần mềm"},
+{q:"Neural Network lấy cảm hứng từ:",opts:["CPU","Não người","Thuật toán sắp xếp","Cơ sở dữ liệu"],ans:1,explain:"Mô phỏng tế bào thần kinh"},
+{q:"Supervised Learning cần:",opts:["Dữ liệu không nhãn","Dữ liệu có nhãn","Không cần dữ liệu","Chỉ rules"],ans:1,explain:"Học từ dữ liệu đã được gán nhãn"},
+{q:"Cybersecurity bảo vệ:",opts:["Phần cứng vật lý","Dữ liệu và hệ thống số","Môi trường","Con người"],ans:1,explain:"Bảo mật thông tin và hệ thống"},
+{q:"IoT là viết tắt của:",opts:["Internet of Technology","Internet of Things","Input Output Transfer","Integrated Online Tools"],ans:1,explain:"Internet of Things - vạn vật kết nối"},
+{q:"Cloud Computing mô hình SaaS là:",opts:["Phần cứng thuê","Nền tảng thuê","Phần mềm dùng qua internet","Lưu trữ thuê"],ans:2,explain:"Software as a Service"}],12:[{q:"Mạng nơ-ron nhân tạo lấy cảm hứng từ:",opts:["Mạch điện","Não người","Cây quyết định","Sắp xếp"],ans:1,explain:"Mô phỏng cấu trúc và hoạt động của tế bào thần kinh"},{q:"DevOps:",opts:["Ngôn ngữ","Dev + Ops","Hệ điều hành","CSDL"],ans:1,explain:"Kết hợp phát triển phần mềm và vận hành hạ tầng"},{q:"Docker:",opts:["UI","Container hóa","CSDL","Code"],ans:1,explain:"Ảo hoá nhẹ, đóng gói ứng dụng trong container"},{q:"REST API GET:",opts:["POST","PUT","GET","DELETE"],ans:2,explain:"Phương thức GET dùng để truy vấn và đọc dữ liệu"},{q:"CNN dùng cho:",opts:["Linear Reg","Nhận dạng ảnh","K-means","Decision Tree"],ans:1,explain:"Mạng nơ-ron tích chập, thường dùng để nhận dạng hình ảnh"},
+{q:"Deep Learning là:",opts:["Machine Learning với nhiều lớp neural","Học từ sách","Lập trình thủ công","Cơ sở dữ liệu"],ans:0,explain:"Mạng neural nhiều lớp ẩn"},
+{q:"Agile là phương pháp:",opts:["Phát triển tuần tự","Phát triển lặp và linh hoạt","Không có kế hoạch","Chỉ test"],ans:1,explain:"Scrum, Kanban - phát triển linh hoạt"},
+{q:"Kubernetes dùng để:",opts:["Viết code","Điều phối container","Thiết kế UI","Quản lý database"],ans:1,explain:"Container orchestration"},
+{q:"Microservices là kiến trúc:",opts:["Một ứng dụng lớn","Nhiều dịch vụ nhỏ độc lập","Ứng dụng mobile","Cơ sở dữ liệu phân tán"],ans:1,explain:"Tách nhỏ thành services độc lập"},
+{q:"Transformer architecture dùng trong:",opts:["Game AI","Xử lý ngôn ngữ tự nhiên (NLP)","Đồ họa","Robotics"],ans:1,explain:"BERT, GPT - nền tảng của LLM"}]}
+};
+
+/* ══════ HELPERS ══════ */
+const getRank = xp => RANKS.slice().reverse().find(r => xp >= r.min) || RANKS[0];
+const getLevel = xp => { let lv = 1; while (LEVEL_XP(lv + 1) <= xp) lv++; return lv; };
+function getLvProg(xp) {
+  const lv = getLevel(xp), base = lv === 1 ? 0 : LEVEL_XP(lv), next = LEVEL_XP(lv + 1);
+  return { lv, xpIn: xp - base, need: next - base, pct: Math.round((xp - base) / (next - base) * 100) };
+}
+const shuffle = a => [...a].sort(() => Math.random() - .5);
+const today = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+/* ══════ STATE ══════ */
+function load() { try { return JSON.parse(localStorage.getItem("qm_v3")) || {}; } catch { return {}; } }
+function save() { localStorage.setItem("qm_v3", JSON.stringify(appData)); }
+
+let appData = {
+  xp: 0, totalCorrect: 0, totalPlayed: 0, streak: 0, lastPlayDate: null,
+  name: "", subjectStats: {}, weeklyData: [], history: [], unlockedAchievements: [],
+  maxCombo: 0, dailyReward: {}, ...load()
+};
+let ST = { selSubject: null, selGrade: null, questions: [], qIdx: 0, chosen: null, phase: "ask", results: [], timerSec: TIMER_SEC, combo: 0, sessionXP: 0 };
+let timerInterval = null;
+
+/* ══════ XP / LEVEL ══════ */
+function addXP(n) {
+  const prevLv = getLevel(appData.xp);
+  appData.xp += n; ST.sessionXP += n;
+  if (getLevel(appData.xp) > prevLv) showLvUp(getLevel(appData.xp));
+  save();
+}
+
+function updateStreak() {
+  const t = today();
+  if (appData.lastPlayDate === t) return;
+  const yd = new Date(); yd.setDate(yd.getDate() - 1);
+  appData.streak = appData.lastPlayDate === yd.toISOString().split("T")[0] ? (appData.streak || 0) + 1 : 1;
+  appData.lastPlayDate = t;
+}
+
+function saveSessionXP() {
+  if (ST.sessionXP <= 0) return;
+  const t = today();
+  let wd = appData.weeklyData.find(d => d.date === t);
+  if (!wd) { wd = { date: t, xp: 0, correct: 0 }; appData.weeklyData.push(wd); }
+  wd.xp += ST.sessionXP; appData.weeklyData = appData.weeklyData.slice(-7);
+  ST.sessionXP = 0; save();
+}
+
+function recordResult(sid, grade, correct, total) {
+  if (!appData.subjectStats[sid]) appData.subjectStats[sid] = { played: 0, correct: 0, byGrade: {} };
+  const s = appData.subjectStats[sid]; s.played++; s.correct += correct;
+  if (!s.byGrade[grade]) s.byGrade[grade] = { played: 0, correct: 0 };
+  s.byGrade[grade].played++; s.byGrade[grade].correct += correct;
+  appData.totalCorrect += correct; appData.totalPlayed++;
+  const t = today(); let wd = appData.weeklyData.find(d => d.date === t);
+  if (!wd) { wd = { date: t, xp: 0, correct: 0 }; appData.weeklyData.push(wd); }
+  wd.correct += correct; appData.weeklyData = appData.weeklyData.slice(-7);
+  appData.history.unshift({ subjectId: sid, grade, correct, total, date: t, xp: ST.sessionXP, pct: Math.round(correct / total * 100) });
+  appData.history = appData.history.slice(0, 20);
+  updateStreak(); save(); checkAch();
+}
+
+/* ══════ UI UTILS ══════ */
+function toast(msg, color = "#059669", bg = "#d1fae5", border = "#6ee7b7") {
+  const t = document.getElementById("toast"), el = document.createElement("div");
+  el.className = "toast-item";
+  el.style.cssText = `background:${bg};border-color:${border};color:${color}`;
+  el.textContent = msg; t.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(110%)"; el.style.transition = ".3s"; }, 1800);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function spawnConfetti(n = 48) {
+  const c = document.getElementById("confetti-container"); c.innerHTML = "";
+  const cols = ["#4f46e5","#7c3aed","#059669","#d97706","#db2777","#0284c7","#ea580c","#f59e0b"];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div"), s = Math.random() * 10 + 4;
+    el.style.cssText = `position:absolute;top:-14px;left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${cols[i%cols.length]};border-radius:${i%3?"3px":"50%"};animation:confetti-fall ${Math.random()*2+1}s ease-in ${Math.random()*.7}s forwards`;
+    c.appendChild(el);
+  }
+  setTimeout(() => c.innerHTML = "", 3800);
+}
+
+function showLvUp(lv) {
+  const r = getRank(appData.xp);
+  document.getElementById("levelup-content").innerHTML = `
+    <div style="font-size:64px;animation:float 2s ease-in-out infinite;margin-bottom:8px">🎉</div>
+    <div style="font-size:11px;color:var(--text3);letter-spacing:4px;text-transform:uppercase;font-family:var(--font-head);margin-bottom:6px">Lên Cấp Độ!</div>
+    <div style="font-size:80px;font-weight:900;color:var(--accent);line-height:1;font-family:var(--font-head)">${lv}</div>
+    <div style="margin:14px 0 20px;display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:24px;background:${r.bg};border:2px solid ${r.color}44">
+      <span style="font-size:22px">${r.icon}</span>
+      <span style="font-size:14px;color:${r.color};font-weight:700;font-family:var(--font-head)">${r.name}</span>
+    </div><br>
+    <button onclick="closeLvUp()" class="btn btn-primary" style="margin-top:4px;padding:13px 36px;font-size:15px">Tiếp Tục →</button>`;
+  document.getElementById("levelup-overlay").classList.add("show");
+  spawnConfetti();
+}
+function closeLvUp() { document.getElementById("levelup-overlay").classList.remove("show"); }
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  window.scrollTo(0, 0);
+  const renders = { home: renderHome, grade: renderGrade, quiz: renderQuiz, result: renderResult, profile: renderProfile, achievements: renderAch };
+  if (renders[name]) renders[name]();
+}
+
+function xpBar(compact = false) {
+  const p = getLvProg(appData.xp), r = getRank(appData.xp);
+  if (compact) return `<div style="display:flex;align-items:center;gap:9px;min-width:0">
+    <span style="font-size:11px;font-weight:700;color:${r.color};white-space:nowrap;font-family:var(--font-head)">Cấp ${p.lv}</span>
+    <div style="flex:1;min-width:40px">
+      <div class="xp-track"><div class="xp-fill" style="width:${p.pct}%;background:linear-gradient(90deg,${r.color}99,${r.color})"></div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px">${p.xpIn}/${p.need} điểm</div>
+    </div></div>`;
+  return `<div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+      <span style="font-size:12px;color:var(--text3)">Cấp ${p.lv} → Cấp ${p.lv + 1}</span>
+      <span style="font-size:12px;font-weight:700;color:${r.color};font-family:var(--font-head)">${p.xpIn} / ${p.need} điểm</span>
+    </div>
+    <div class="xp-track"><div class="xp-fill" style="width:${p.pct}%;background:linear-gradient(90deg,${r.color}99,${r.color})"></div></div>
+  </div>`;
+}
+
+/* ══════ HOME ══════ */
+function renderHome() {
+  const r = getRank(appData.xp), p = getLvProg(appData.xp);
+  const acc = appData.totalPlayed > 0 ? Math.round(appData.totalCorrect / (appData.totalPlayed * 5) * 100) : 0;
+
+  document.getElementById("home-profile").innerHTML = `
+    <div class="profile-hero">
+      <div style="position:relative;z-index:1">
+        <!-- Top row: avatar + name + streak -->
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          <div onclick="showScreen('profile')" style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.2);transition:transform .15s" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+            <span style="font-size:22px;font-weight:900;color:#4f46e5;font-family:var(--font-head);line-height:1">${(appData.name||"?")[0].toUpperCase()}</span>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:22px;font-weight:900;color:#fff;font-family:var(--font-head);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${appData.name || "Chưa đặt tên"}</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+              <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:2px 9px;border-radius:20px;color:#fff;font-family:var(--font-head)">${r.icon} ${r.name}</span>
+              <span style="font-size:11px;color:rgba(255,255,255,.55)">Cấp ${p.lv}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.15);border-radius:12px;padding:8px 14px;border:1px solid rgba(255,255,255,.2);flex-shrink:0">
+            <div style="font-size:20px;font-weight:900;color:#fff;line-height:1;font-family:var(--font-head)">${appData.streak || 0}</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:2px">🔥 Chuỗi</div>
+          </div>
+        </div>
+        <!-- XP bar -->
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:11px;color:rgba(255,255,255,.55)">Cấp ${p.lv} → ${p.lv + 1}</span>
+            <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.85);font-family:var(--font-head)">${p.xpIn} / ${p.need} điểm</span>
+          </div>
+          <div style="height:7px;background:rgba(255,255,255,.2);border-radius:20px;overflow:hidden">
+            <div style="height:100%;width:${p.pct}%;background:rgba(255,255,255,.85);border-radius:20px;transition:width .8s ease;position:relative;overflow:hidden">
+              <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);background-size:200%;animation:shimmer 2s infinite"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          ${[["🎯",`${acc}%`,"Chính xác"],["📚",appData.totalPlayed,"Lượt chơi"],["⭐",appData.totalCorrect,"Câu đúng"]]
+            .map(([ic,v,l]) => `<div style="background:rgba(255,255,255,.12);border-radius:12px;padding:11px 8px;text-align:center;border:1px solid rgba(255,255,255,.15)">
+              <div style="font-size:18px;margin-bottom:3px">${ic}</div>
+              <div style="font-size:19px;font-weight:900;color:#fff;line-height:1;font-family:var(--font-head)">${v}</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.55);margin-top:3px">${l}</div>
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+
+  // Subjects
+  document.getElementById("subjects-grid").innerHTML = SUBJECTS.map(s => {
+    const ss = appData.subjectStats[s.id];
+    const acc = ss && ss.played > 0 ? Math.round(ss.correct / (ss.played * 5) * 100) : null;
+    const acol = acc === null ? "transparent" : acc >= 70 ? "#059669" : acc >= 40 ? "#d97706" : "#dc2626";
+    return `<div class="sub-btn" onclick="selectSubject('${s.id}')"
+      style="border-color:${s.border}"
+      onmouseover="this.style.borderColor='${s.color}';this.style.background='${s.border}55'"
+      onmouseout="this.style.borderColor='${s.border}';this.style.background='var(--bg2)'">
+      <div class="si">${s.icon}</div>
+      <div class="sn" style="color:${s.color}">${s.name}</div>
+      ${acc !== null ? `<div class="sa" style="color:${acol}">${acc}%</div>` : ""}
+    </div>`;
+  }).join("");
+
+  renderProgressAndDaily();
+  renderAchBar();
+  renderWeakness();
+  renderHistory();
+}
+
+/* ══════ COMBINED PROGRESS + DAILY REWARD ══════ */
+function getDailyState() {
+  const t = today();
+  if (!appData.dailyReward) appData.dailyReward = {};
+  const dr = appData.dailyReward;
+  const now = new Date(), dow = now.getDay();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
+  const mondayStr = monday.toISOString().split("T")[0];
+  if (dr.weekStart !== mondayStr) {
+    dr.weekStart = mondayStr;
+    dr.weekDays = [false,false,false,false,false,false,false];
+    dr.weekClaimed = false;
+  }
+  if (!dr.weekDays) dr.weekDays = [false,false,false,false,false,false,false];
+  const todayDayIdx = dow === 0 ? 6 : dow - 1;
+  return { claimed: dr.lastClaim === t, weekDays: dr.weekDays, weekClaimed: !!dr.weekClaimed, todayDayIdx, allWeekDone: dr.weekDays.every(Boolean) };
+}
+
+function claimDaily() {
+  const t = today();
+  if (!appData.dailyReward) appData.dailyReward = {};
+  const dr = appData.dailyReward;
+  if (dr.lastClaim === t) return;
+  dr.lastClaim = t;
+  const dow = new Date(t + 'T00:00:00').getDay(), idx = dow === 0 ? 6 : dow - 1;
+  if (!dr.weekDays) dr.weekDays = [false,false,false,false,false,false,false];
+  dr.weekDays[idx] = true;
+  addXP(DAILY_XP); save();
+  toast(`☀️ Điểm danh thành công! +${DAILY_XP} điểm`, "#b45309", "#fef3c7", "#fcd34d");
+  spawnConfetti(20); checkAch();
+  if (dr.weekDays.every(Boolean) && !dr.weekClaimed) setTimeout(() => claimWeekly(), 700);
+  renderHome();
+}
+
+function claimWeekly() {
+  if (!appData.dailyReward) return;
+  const dr = appData.dailyReward;
+  if (dr.weekClaimed || !dr.weekDays?.every(Boolean)) return;
+  dr.weekClaimed = true; addXP(WEEKLY_XP); save();
+  spawnConfetti(70);
+  toast(`🏆 Hoàn thành cả tuần! +${WEEKLY_XP} điểm`, "#059669", "#d1fae5", "#6ee7b7");
+  checkAch(); renderHome();
+}
+
+function renderProgressAndDaily() {
+  const { claimed, weekDays, weekClaimed, todayDayIdx, allWeekDone } = getDailyState();
+  const doneCount = weekDays.filter(Boolean).length;
+
+  const dayNames = ["CN","T2","T3","T4","T5","T6","T7"];
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split("T")[0];
+    const f = appData.weeklyData.find(w => w.date === ds);
+    last7.push({ label: dayNames[d.getDay()], xp: f ? f.xp : 0, isToday: i === 0 });
+  }
+  const monIdx = last7.findIndex(d => d.label === "T2");
+  const ordered = monIdx >= 0 ? [...last7.slice(monIdx), ...last7.slice(0, monIdx)] : last7;
+  const totalXP = ordered.reduce((a, d) => a + d.xp, 0);
+
+  const el = document.getElementById("home-progress-daily");
+  if (!el) return;
+
+  const tilesHTML = DAYS_VI.map((d, i) => {
+    const done = weekDays[i];
+    const isToday = i === todayDayIdx;
+    const dayXP = ordered[i] ? ordered[i].xp : 0;
+    let bg = done ? "linear-gradient(160deg,#fcd34d,#f59e0b)" : "var(--bg3)";
+    let borderColor = done ? "#f59e0b" : isToday ? "var(--accent)" : "var(--border)";
+    let borderStyle = (isToday && !done) ? "dashed" : "solid";
+    let shadow = done ? "0 3px 10px #fcd34d44" : "none";
+    let inner = "";
+    if (done) {
+      inner = '<span style="font-size:17px;font-weight:900;line-height:1;font-family:var(--font-head);color:#7c2d00">✓</span>'
+            + '<span style="font-size:11px;font-weight:800;font-family:var(--font-head);color:#7c2d00;letter-spacing:.5px">' + d + '</span>';
+    } else {
+      let labelColor = isToday ? "var(--accent)" : "var(--text2)";
+      inner = '<span style="font-size:13px;font-weight:900;line-height:1;font-family:var(--font-head);color:' + labelColor + '">' + d + '</span>';
+      if (dayXP > 0) {
+        inner += '<span style="font-size:8px;font-weight:700;color:#b45309">' + dayXP + '</span>';
+      }
+    }
+    return '<div style="flex:1">'
+      + '<div style="width:100%;height:62px;border-radius:12px;'
+      + 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;'
+      + 'background:' + bg + ';'
+      + 'border:2px ' + borderStyle + ' ' + borderColor + ';'
+      + 'box-shadow:' + shadow + ';'
+      + 'transition:all .2s">'
+      + inner
+      + '</div>'
+      + '</div>';
+  }).join("");
+
+  const claimBtn = '<button onclick="' + (claimed ? "" : "claimDaily()") + '" '
+    + (claimed ? "disabled" : "") + ' class="btn" '
+    + 'style="flex:1;font-size:13px;padding:10px;'
+    + 'background:' + (claimed ? "var(--bg3)" : "linear-gradient(135deg,#fcd34d,#f59e0b)") + ';'
+    + 'color:' + (claimed ? "var(--text3)" : "#7c2d00") + ';border:none;font-weight:800;'
+    + 'opacity:' + (claimed ? ".65" : "1") + ';'
+    + 'box-shadow:' + (claimed ? "none" : "0 3px 14px #fcd34d55") + '">'
+    + (claimed ? "✓ Đã Điểm Danh" : "☀️ +" + DAILY_XP + " điểm")
+    + '</button>';
+
+  const weekBtn = '<button onclick="' + (allWeekDone && !weekClaimed ? "claimWeekly()" : "") + '" '
+    + (!allWeekDone || weekClaimed ? "disabled" : "") + ' class="btn" '
+    + 'style="flex:1;font-size:13px;padding:10px;'
+    + 'background:' + (weekClaimed ? "var(--bg3)" : allWeekDone ? "linear-gradient(135deg,#34d399,#059669)" : "var(--bg3)") + ';'
+    + 'color:' + (weekClaimed ? "var(--text3)" : allWeekDone ? "#fff" : "var(--text2)") + ';border:none;font-weight:800;'
+    + 'opacity:' + (!allWeekDone && !weekClaimed ? ".4" : "1") + ';'
+    + 'box-shadow:' + (allWeekDone && !weekClaimed ? "0 3px 14px #34d39955" : "none") + '">'
+    + (weekClaimed ? "✓ Cả Tuần Done!" : allWeekDone ? "🏆 +" + WEEKLY_XP + " điểm" : "🏆 " + doneCount + "/7")
+    + '</button>';
+
+  el.innerHTML = '<div class="progress-daily-card">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'
+    + '<div class="sec-hd" style="margin-bottom:0"><span class="sec-label" style="color:#b45309">☀️ Điểm Danh</span></div>'
+    + '<span style="font-size:11px;color:var(--text3)">' + doneCount + '/7 ngày · <b style="color:var(--accent);font-family:var(--font-head)">' + totalXP + ' điểm</b></span>'
+    + '</div>'
+    + '<div style="display:flex;gap:6px">' + tilesHTML + '</div>'
+    + '<div style="display:flex;gap:8px;margin-top:12px">' + claimBtn + weekBtn + '</div>'
+    + '</div>';
+}
+
+/* ══════ ACH BAR ══════ */
+function renderAchBar() {
+  const done = (appData.unlockedAchievements || []).length, total = ACHIEVEMENTS.length;
+  const pct = Math.round(done / total * 100);
+  const recent = ACHIEVEMENTS.filter(a => (appData.unlockedAchievements || []).includes(a.id)).slice(-5).reverse();
+  document.getElementById("home-ach-bar").innerHTML = `
+    <button onclick="showScreen('achievements')"
+      style="width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);
+        padding:13px 16px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;
+        box-shadow:var(--shadow);transition:all .16s"
+      onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)';this.style.boxShadow='var(--shadow-md)'"
+      onmouseout="this.style.borderColor='var(--border)';this.style.transform='';this.style.boxShadow='var(--shadow)'">
+      <span style="font-size:24px">🏅</span>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1.5px;font-family:var(--font-head)">Thành Tựu</span>
+          <span style="font-size:11px;color:var(--text3);font-weight:600">${done} / ${total}</span>
+        </div>
+        <div class="xp-track" style="height:6px"><div class="xp-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b99,#f59e0b)"></div></div>
+      </div>
+      <div style="display:flex;gap:3px">
+        ${recent.length ? recent.map(a => `<span style="font-size:19px">${a.icon}</span>`).join("") : `<span style="font-size:12px;color:var(--text3)">Chưa có</span>`}
+      </div>
+      <span style="color:var(--text3);font-size:18px;font-weight:300">›</span>
+    </button>`;
+}
+
+/* ══════ WEAKNESS ══════ */
+function getWeaknesses() {
+  const list = [];
+  for (const [sid, ss] of Object.entries(appData.subjectStats)) {
+    for (const [grade, gs] of Object.entries(ss.byGrade || {})) {
+      if (gs.played >= 1) {
+        const acc = gs.correct / (gs.played * (QB[sid]?.[grade]?.length || 5));
+        if (acc < 0.7) list.push({ subjectId: sid, grade: parseInt(grade), acc });
+      }
+    }
+  }
+  return list.sort((a, b) => a.acc - b.acc);
+}
+
+function renderWeakness() {
+  const w = getWeaknesses();
+  if (!w.length) {
+    document.getElementById("home-weakness").innerHTML = `
+      <div class="card" style="text-align:center;padding:28px 20px">
+        <div style="font-size:36px;margin-bottom:10px">📊</div>
+        <div style="font-size:15px;color:var(--text2);font-weight:700;font-family:var(--font-head)">Phân Tích Điểm Yếu</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:5px">Hãy chơi thêm để hiển thị phân tích</div>
+      </div>`; return;
+  }
+  document.getElementById("home-weakness").innerHTML = `
+    <div class="card" style="border-color:var(--gold-border);background:linear-gradient(135deg,#fffbeb,#fff)">
+      <div class="sec-hd"><span class="sec-label" style="color:#b45309">⚠ Cần Cải Thiện</span></div>
+      ${w.slice(0, 3).map(wi => {
+        const sub = SUBJECTS.find(s => s.id === wi.subjectId);
+        const pct = Math.round(wi.acc * 100);
+        const col = pct >= 50 ? "#b45309" : "#dc2626", bg = pct >= 50 ? "#fef3c7" : "#fee2e2";
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <span style="font-size:24px">${sub.icon}</span>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:800;color:var(--text);font-family:var(--font-head)">${sub.name} Lớp ${wi.grade}</span>
+              <span style="font-size:12px;font-weight:700;color:${col};font-family:var(--font-head)">${pct}%</span>
+            </div>
+            <div class="xp-track" style="height:6px">
+              <div class="xp-fill" style="width:${pct}%;background:linear-gradient(90deg,${col}77,${col})"></div>
+            </div>
+          </div>
+          <button onclick="startQuizWeak('${wi.subjectId}',${wi.grade})" class="btn"
+            style="flex-shrink:0;padding:6px 13px;font-size:12px;background:${bg};border:1.5px solid ${col}44;color:${col};border-radius:var(--radius-xs)">Ôn Tập</button>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+/* ══════ HISTORY ══════ */
+function renderHistory() {
+  const el = document.getElementById("home-history");
+  if (!appData.history.length) {
+    el.innerHTML = `<div class="card">
+      <div class="sec-hd"><span class="sec-label">Hướng Dẫn</span></div>
+      ${[["🎯","Chọn Môn Học","Nhấn chọn một trong tám môn học"],["📚","Chọn Lớp","Từ lớp 6 đến lớp 12"],["⏰","Trả lời nhanh","20 giây cho mỗi câu hỏi"],["🔥","Combo thưởng điểm","Trả lời liên tiếp đúng để nhận thêm điểm"]]
+      .map(([ic,t,d]) => `<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bg3)">
+        <div style="width:38px;height:38px;border-radius:10px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${ic}</div>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text);font-family:var(--font-head)">${t}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${d}</div></div>
+      </div>`).join("")}
+    </div>`; return;
+  }
+  el.innerHTML = `<div class="card">
+    <div class="sec-hd"><span class="sec-label">Lịch Sử Gần Đây</span></div>
+    <div style="display:flex;flex-direction:column;gap:7px">
+      ${appData.history.slice(0, 8).map(h => {
+        const sub = SUBJECTS.find(s => s.id === h.subjectId);
+        const col = h.pct >= 80 ? "#059669" : h.pct >= 50 ? "#d97706" : "#dc2626";
+        const bg  = h.pct >= 80 ? "#d1fae5" : h.pct >= 50 ? "#fef3c7" : "#fee2e2";
+        return `<div class="hist-item">
+          <div style="width:36px;height:36px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${sub.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--font-head)">${sub.name} · Lớp ${h.grade}</div>
+            <div style="font-size:11px;color:var(--text3)">${h.date} · +${h.xp} điểm</div>
+          </div>
+          <span style="font-size:14px;font-weight:900;color:${col};background:${bg};padding:4px 10px;border-radius:var(--radius-xs);font-family:var(--font-head)">${h.correct}/${h.total}</span>
+        </div>`;
+      }).join("")}
+    </div>
+
+  </div>`;
+}
+
+/* ══════ GRADE SCREEN ══════ */
+function selectSubject(id) { ST.selSubject = SUBJECTS.find(s => s.id === id); showScreen("grade"); }
+
+function renderGrade() {
+  const s = ST.selSubject, ss = appData.subjectStats[s.id] || {};
+  document.getElementById("grade-header").innerHTML = `
+    <div style="font-size:56px;animation:float 3s ease-in-out infinite;margin-bottom:10px">${s.icon}</div>
+    <div style="font-size:30px;font-weight:900;color:${s.color};font-family:var(--font-head)">${s.name}</div>
+    <div style="font-size:14px;color:var(--text3);margin-top:5px">Chọn lớp học để bắt đầu</div>`;
+  document.getElementById("grades-grid").innerHTML = GRADES.map(g => {
+    const gs = ss.byGrade?.[g], has = (QB[s.id]?.[g]?.length || 0) > 0;
+    const acc = gs && gs.played > 0 ? Math.round(gs.correct / (gs.played * (QB[s.id]?.[g]?.length || 5)) * 100) : null;
+    const col = acc === null ? "var(--text2)" : acc >= 70 ? "#059669" : acc >= 40 ? "#d97706" : "#dc2626";
+    const bg  = acc === null ? "#fff" : acc >= 70 ? "#d1fae5" : acc >= 40 ? "#fef3c7" : "#fee2e2";
+    return `<div onclick="${has ? `startQuizGrade(${g})` : ""}"
+      style="padding:20px 8px;border-radius:var(--radius-sm);text-align:center;cursor:${has ? "pointer" : "not-allowed"};
+        background:${has ? s.bg : "var(--bg3)"};border:2px solid ${has ? s.border : "var(--border)"};
+        opacity:${has ? 1 : .3};transition:all .16s;box-shadow:${has ? "var(--shadow)" : "none"}"
+      onmouseover="${has ? `this.style.transform='scale(1.07)';this.style.borderColor='${s.color}'` : ""}"
+      onmouseout="${has ? `this.style.transform='';this.style.borderColor='${s.border}'` : ""}">
+      <div style="font-size:30px;font-weight:900;color:${has ? s.color : "var(--text3)"};font-family:var(--font-head)">${g}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px">Lớp ${g}</div>
+      ${acc !== null ? `<div style="font-size:11px;font-weight:700;color:${col};background:${bg};padding:2px 7px;border-radius:6px;margin-top:4px;display:inline-block;font-family:var(--font-head)">${acc}%</div>` : ""}
+      ${!has ? `<div style="font-size:10px;color:var(--text3);margin-top:3px">soon</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function startQuizGrade(grade) {
+  ST.selGrade = grade;
+  const pool = QB[ST.selSubject.id]?.[grade] || []; if (!pool.length) return;
+  ST.questions = shuffle(pool).slice(0, Math.min(5, pool.length));
+  ST.qIdx = 0; ST.results = []; ST.chosen = null; ST.phase = "ask"; ST.combo = 0; ST.sessionXP = 0;
+  showScreen("quiz");
+}
+function startQuizWeak(sid, grade) { ST.selSubject = SUBJECTS.find(s => s.id === sid); startQuizGrade(grade); }
+
+/* ══════ QUIZ SCREEN ══════ */
+function renderQuiz() { clearInterval(timerInterval); ST.timerSec = TIMER_SEC; updateQuizUI(); startTimer(); }
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    ST.timerSec--;
+    const el = document.getElementById("timer-ring");
+    if (el) el.innerHTML = timerSVG(ST.timerSec);
+    if (ST.timerSec <= 0) { clearInterval(timerInterval); handleAnswer(-1); }
+  }, 1000);
+}
+
+function timerSVG(sec) {
+  const r = 20, circ = 2 * Math.PI * r, pct = sec / TIMER_SEC;
+  const col = sec <= 5 ? "#dc2626" : sec <= 10 ? "#d97706" : "#059669";
+  const bg  = sec <= 5 ? "#fee2e2" : sec <= 10 ? "#fef3c7" : "#d1fae5";
+  return `<svg width="52" height="52" viewBox="0 0 52 52">
+    <circle cx="26" cy="26" r="${r}" fill="${bg}"/>
+    <circle cx="26" cy="26" r="${r}" fill="none" stroke="${col}33" stroke-width="4"/>
+    <circle cx="26" cy="26" r="${r}" fill="none" stroke="${col}" stroke-width="4"
+      stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-pct)}" stroke-linecap="round"
+      transform="rotate(-90 26 26)" style="transition:stroke-dashoffset 1s linear"/>
+    <text x="26" y="31" text-anchor="middle" fill="${col}" style="font-size:15px;font-weight:900;font-family:'Sora','Segoe UI',sans-serif">${sec}</text>
+  </svg>`;
+}
+
+function updateQuizUI() {
+  const s = ST.selSubject, q = ST.questions[ST.qIdx];
+  const p = getLvProg(appData.xp), r = getRank(appData.xp);
+  const pct = Math.round(ST.qIdx / ST.questions.length * 100);
+
+  document.getElementById("quiz-header").innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="exitQuiz()" style="background:var(--bg3);border:1.5px solid var(--border);color:var(--text2);cursor:pointer;font-size:18px;padding:6px 10px;border-radius:var(--radius-xs);transition:.15s;line-height:1"
+        onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='var(--bg3)'">←</button>
+      <div style="width:36px;height:36px;border-radius:10px;background:${s.bg};border:2px solid ${s.border};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${s.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <span style="font-size:12px;color:var(--text3);font-weight:600">${s.name} · Lớp ${ST.selGrade}</span>
+          <span style="font-size:12px;font-weight:800;color:${s.color};font-family:var(--font-head)">${ST.qIdx+1} / ${ST.questions.length}</span>
+        </div>
+        <div style="height:5px;background:var(--bg3);border-radius:20px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${s.color}88,${s.color});border-radius:20px;transition:width .5s ease"></div>
+        </div>
+      </div>
+      <div id="timer-ring" style="flex-shrink:0">${timerSVG(ST.timerSec)}</div>
+    </div>`;
+
+  document.getElementById("quiz-mini-profile").innerHTML = `
+    <div class="card-sm" style="display:flex;align-items:center;gap:10px;padding:10px 14px">
+      <span style="font-size:11px;font-weight:700;color:${r.color};background:${r.bg};border:1.5px solid ${r.color}33;padding:3px 9px;border-radius:8px;flex-shrink:0;font-family:var(--font-head)">${r.icon} Cấp ${p.lv}</span>
+      <div style="flex:1;min-width:0">${xpBar(true)}</div>
+      <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
+        ${ST.combo >= 2 ? `<span style="font-size:12px;color:#ea580c;font-weight:700;background:#fff7ed;border:1px solid #fed7aa;padding:2px 9px;border-radius:7px;font-family:var(--font-head)">🔥 ×${ST.combo}</span>` : ""}
+        <span style="font-size:12px;font-weight:800;color:var(--accent);font-family:var(--font-head)">+${ST.sessionXP}</span>
+      </div>
+    </div>`;
+
+  const qEl = document.getElementById("quiz-question");
+  qEl.style.animation = "none"; qEl.offsetHeight; qEl.style.animation = "fadeUp .3s ease";
+  qEl.innerHTML = `<div style="width:100%"><div style="display:flex;align-items:flex-start;gap:11px">
+    <span style="color:${s.color};font-size:11px;font-weight:800;background:${s.bg};border:2px solid ${s.border};padding:3px 9px;border-radius:7px;flex-shrink:0;margin-top:4px;font-family:var(--font-head)">Q${ST.qIdx+1}</span>
+    <span style="font-size:18px;font-weight:700;color:var(--text);line-height:1.6">${q.q}</span>
+  </div></div>`;
+  renderOpts();
+  document.getElementById("quiz-feedback").style.display = "none";
+}
+
+function renderOpts() {
+  const q = ST.questions[ST.qIdx];
+  document.getElementById("quiz-options").innerHTML = ["A","B","C","D"].map((lt, i) => {
+    let cls = "", icon = "";
+    if (ST.phase === "feedback") {
+      if (i === q.ans) { cls = "correct"; icon = `<span style="margin-left:auto;font-size:18px">✅</span>`; }
+      else if (i === ST.chosen && i !== q.ans) { cls = "wrong"; icon = `<span style="margin-left:auto;font-size:18px">❌</span>`; }
+      else cls = "dim";
+    }
+    return `<button class="opt-btn ${cls}" onclick="${ST.phase === "ask" ? `handleAnswer(${i})` : ""}" ${ST.phase === "feedback" ? "disabled" : ""}
+      onmouseover="${ST.phase === "ask" ? `this.style.borderColor='${OPT_COLORS[i]}';this.style.background='${OPT_BGS[i]}'` : ""}"
+      onmouseout="${ST.phase === "ask" ? "this.style.borderColor='var(--border)';this.style.background='var(--bg2)'" : ""}">
+      <span class="ol" style="background:${OPT_BGS[i]};color:${OPT_COLORS[i]}">${lt}</span>
+      <span>${q.opts[i]}</span>${icon}
+    </button>`;
+  }).join("");
+}
+
+function handleAnswer(idx) {
+  if (ST.phase !== "ask") return;
+  clearInterval(timerInterval);
+  const q = ST.questions[ST.qIdx], correct = idx === q.ans;
+  ST.chosen = idx; ST.phase = "feedback";
+  if (correct) {
+    ST.combo++;
+    if (ST.combo > (appData.maxCombo || 0)) { appData.maxCombo = ST.combo; save(); }
+    const bonus = XP_COMBO[Math.min(ST.combo, XP_COMBO.length - 1)] ?? 0;
+    const xpGained = XP_PER_CORRECT + bonus; addXP(xpGained);
+    if (ST.combo >= 2) toast(`🔥 Chuỗi ×${ST.combo}! +${xpGained} điểm`, "#ea580c", "#fff7ed", "#fed7aa");
+    else toast(`✓ Chính xác! +${xpGained} điểm`, "#059669", "#d1fae5", "#6ee7b7");
+    spawnConfetti(14);
+  } else {
+    ST.combo = 0;
+    if (idx !== -1) {
+      const el = document.getElementById("quiz-options");
+      el.style.animation = "shake .32s ease";
+      setTimeout(() => el.style.animation = "", 400);
+      toast("✗ Sai rồi!", "#dc2626", "#fee2e2", "#fca5a5");
+    } else toast("⏰ Hết thời gian!", "#d97706", "#fef3c7", "#fcd34d");
+  }
+  ST.results.push({ correct, chosen: idx, q });
+  renderOpts();
+  const fb = document.getElementById("quiz-feedback");
+  fb.style.display = "block"; fb.style.animation = "none"; fb.offsetHeight; fb.style.animation = "fadeUp .3s ease";
+  const isLast = ST.qIdx + 1 >= ST.questions.length;
+  const [fc, fbg, fbd, fborder] = correct ? ["#059669","#d1fae5","#059669","#6ee7b7"] : ["#dc2626","#fee2e2","#dc2626","#fca5a5"];
+  const msg = idx === -1 ? "⏰ Hết thời gian!" : correct ? "🎉 Chính xác!" : "❌ Sai rồi!";
+  fb.innerHTML = `<div style="padding:16px 18px;border-radius:var(--radius-sm);background:${fbg};border:2px solid ${fborder}">
+    <div style="font-size:15px;font-weight:800;color:${fc};margin-bottom:5px;font-family:var(--font-head)">${msg}</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.6">${q.explain}</div>
+    <button onclick="nextQ()" class="btn" style="margin-top:12px;padding:10px 24px;background:${fbd};color:#fff;font-size:14px">
+      ${isLast ? "Xem Kết Quả →" : "Câu Tiếp Theo →"}
+    </button>
+  </div>`;
+}
+
+function nextQ() {
+  if (ST.qIdx + 1 >= ST.questions.length) {
+    const correct = ST.results.filter(r => r.correct).length;
+    const t = today(); let wd = appData.weeklyData.find(d => d.date === t);
+    if (!wd) { wd = { date: t, xp: 0, correct: 0 }; appData.weeklyData.push(wd); }
+    wd.xp += ST.sessionXP; appData.weeklyData = appData.weeklyData.slice(-7);
+    recordResult(ST.selSubject.id, ST.selGrade, correct, ST.questions.length);
+    showScreen("result");
+  } else {
+    ST.qIdx++; ST.chosen = null; ST.phase = "ask"; ST.timerSec = TIMER_SEC;
+    updateQuizUI(); startTimer();
+  }
+}
+
+function exitQuiz() { clearInterval(timerInterval); saveSessionXP(); showScreen("home"); }
+
+/* ══════ RESULT SCREEN ══════ */
+function renderResult() {
+  clearInterval(timerInterval);
+  const fc = ST.results.filter(r => r.correct).length, total = ST.questions.length;
+  const pct = Math.round(fc / total * 100);
+  const grade = pct >= 90 ? "S" : pct >= 70 ? "A" : pct >= 50 ? "B" : pct >= 30 ? "C" : "D";
+  const gradeMap = {
+    S: ["#b45309","#fef3c7","Xuất sắc! 🌟"],
+    A: ["#059669","#d1fae5","Tuyệt vời! 🎉"],
+    B: ["#0369a1","#e0f2fe","Khá giỏi! 💪"],
+    C: ["#ea580c","#fff7ed","Cần ôn thêm! 📚"],
+    D: ["#dc2626","#fee2e2","Cố lên! 🔥"]
+  };
+  const [gc, gbg, gmsg] = gradeMap[grade];
+  const p = getLvProg(appData.xp), r = getRank(appData.xp);
+  if (pct >= 70) spawnConfetti();
+
+  document.getElementById("result-xp-card").innerHTML = `
+    <div class="card" style="border-color:var(--gold-border);background:linear-gradient(135deg,#fffbeb,#fff)">
+      <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:10px;font-family:var(--font-head)">✨ Điểm Kinh Nghiệm Nhận Được</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-size:40px;font-weight:900;color:#b45309;font-family:var(--font-head)">+${ST.sessionXP}</div>
+        <div>
+          <div style="font-size:13px;color:var(--text3)">Tổng tích luỹ: ${appData.xp.toLocaleString()} điểm</div>
+          <div style="font-size:12px;font-weight:700;color:${r.color};font-family:var(--font-head)">${r.icon} ${r.name}</div>
+        </div>
+        <div style="margin-left:auto;font-size:30px;font-weight:900;color:var(--accent);font-family:var(--font-head)">Cấp ${p.lv}</div>
+      </div>
+      ${xpBar()}
+    </div>`;
+
+  document.getElementById("result-grade-card").innerHTML = `
+    <div style="background:linear-gradient(135deg,${gbg},#fff);border:2px solid ${gc}33;border-radius:var(--radius);padding:24px;text-align:center">
+      <div style="font-size:68px;font-weight:900;color:${gc};line-height:1;font-family:var(--font-head);margin-bottom:6px">${grade}</div>
+      <div style="font-size:17px;font-weight:800;color:var(--text);font-family:var(--font-head)">${gmsg}</div>
+      <div style="font-size:30px;font-weight:900;color:var(--text);margin-top:7px;font-family:var(--font-head)">${fc} <span style="color:var(--text3);font-size:20px">/ ${total}</span></div>
+      <div style="font-size:13px;color:var(--text3)">${pct}% chính xác</div>
+    </div>`;
+
+  const s = ST.selSubject;
+  document.getElementById("result-actions").innerHTML = `
+    <button onclick="retryQuiz()" class="btn" style="flex:1;background:${s.bg};border:2px solid ${s.border};color:${s.color}">🔄 Chơi Lại</button>
+    <button onclick="showScreen('grade')" class="btn btn-ghost" style="flex:1">📚 Đổi Lớp</button>
+    <button onclick="showScreen('home')" class="btn btn-ghost" style="flex:1">🏠 Trang Chủ</button>`;
+
+  const wrong = ST.results.filter(r => !r.correct);
+  document.getElementById("result-weakness").innerHTML = wrong.length ? `
+    <div class="card" style="border-color:var(--gold-border);background:linear-gradient(135deg,#fffbeb,#fff)">
+      <div class="sec-hd"><span class="sec-label" style="color:#b45309">⚠ Câu Trả Lời Sai (${wrong.length})</span></div>
+      ${wrong.map(r => `<div style="padding:9px 0;border-bottom:1.5px solid var(--bg3)">
+        <div style="font-size:13px;color:var(--text2);font-weight:600;margin-bottom:3px">${r.q.q.slice(0,60)}…</div>
+        <div style="font-size:13px;color:#059669;font-weight:700">✓ ${r.q.opts[r.q.ans]}</div>
+        ${r.chosen >= 0 ? `<div style="font-size:13px;color:#dc2626">✗ ${r.q.opts[r.chosen]}</div>` : ""}
+      </div>`).join("")}
+    </div>` : "";
+
+  document.getElementById("result-review").innerHTML = `
+    <div class="sec-hd"><span class="sec-label">Xem Lại Tất Cả</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${ST.results.map((r, i) => `<div style="display:flex;gap:10px;padding:10px;background:${r.correct?"#d1fae5":"#fee2e2"};border-radius:var(--radius-sm);border:1.5px solid ${r.correct?"#6ee7b7":"#fca5a5"}">
+        <span style="font-size:18px">${r.correct ? "✅" : "❌"}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:1px">Câu ${i+1}</div>
+          <div style="font-size:13px;color:var(--text2);font-weight:600;margin-bottom:2px">${r.q.q.slice(0,55)}…</div>
+          <div style="font-size:13px;color:#059669;font-weight:700">✓ ${r.q.opts[r.q.ans]}</div>
+        </div>
+      </div>`).join("")}
+    </div>`;
+}
+
+function retryQuiz() {
+  const pool = QB[ST.selSubject.id]?.[ST.selGrade] || [];
+  ST.questions = shuffle(pool).slice(0, Math.min(5, pool.length));
+  ST.qIdx = 0; ST.results = []; ST.chosen = null; ST.phase = "ask"; ST.combo = 0; ST.sessionXP = 0;
+  showScreen("quiz");
+}
+
+/* ══════ PROFILE ══════ */
+function editName() {
+  const display = document.getElementById("profile-name-display");
+  if (!display) return;
+  const current = appData.name || "";
+  display.outerHTML = `<div id="profile-name-edit" style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+    <input id="name-input" value="${current}" placeholder="Nhập tên của bạn..."
+      maxlength="20" autofocus
+      style="background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);border-radius:10px;
+        padding:7px 12px;font-size:18px;font-weight:700;color:#fff;font-family:var(--font-head);
+        outline:none;width:180px;max-width:calc(100vw - 160px)"
+      onkeydown="if(event.key==='Enter')saveName();if(event.key==='Escape')renderProfile()"/>
+    <button onclick="saveName()" style="background:rgba(255,255,255,.25);border:1.5px solid rgba(255,255,255,.4);border-radius:8px;padding:7px 13px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-head)">Lưu</button>
+    <button onclick="renderProfile()" style="background:transparent;border:none;color:rgba(255,255,255,.6);font-size:20px;cursor:pointer;line-height:1">×</button>
+  </div>`;
+  setTimeout(() => {
+    const inp = document.getElementById("name-input");
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+function saveName() {
+  const inp = document.getElementById("name-input");
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (val) { appData.name = val; save(); }
+  renderProfile();
+  if (val) toast("✅ Đã lưu tên: " + val, "#059669", "#d1fae5", "#6ee7b7");
+}
+
+function renderProfile() {
+  const p = getLvProg(appData.xp), r = getRank(appData.xp);
+  const nr = RANKS.find(rr => rr.min > appData.xp);
+  const acc = appData.totalPlayed > 0 ? Math.round(appData.totalCorrect / (appData.totalPlayed * 5) * 100) : 0;
+  const achDone = (appData.unlockedAchievements || []).length;
+  const rows = SUBJECTS.map(s => {
+    const ss = appData.subjectStats[s.id];
+    if (!ss || !ss.played) return null;
+    const a = Math.round(ss.correct / (ss.played * 5) * 100);
+    return { s, ss, a };
+  }).filter(Boolean).sort((a, b) => b.a - a.a);
+
+  const nextXP = nr ? nr.min - appData.xp : 0;
+  const nextLabel = nr ? `${nr.icon} ${nr.name} còn <b style="color:${nr.color}">${nextXP.toLocaleString()} điểm</b>` : '👑 Huyền Thoại!';
+
+  document.getElementById("profile-content").innerHTML = `
+    <!-- Hero banner -->
+    <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed,#a855f7);border-radius:var(--radius);padding:28px 24px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow-md)">
+      <div style="position:absolute;top:-30px;right:-30px;width:140px;height:140px;background:rgba(255,255,255,.07);border-radius:50%"></div>
+      <div style="position:absolute;bottom:-50px;left:60px;width:120px;height:120px;background:rgba(255,255,255,.05);border-radius:50%"></div>
+      <div style="position:relative;z-index:1">
+        <!-- Name + rank -->
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+          <div style="width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+            <div style="font-size:22px;line-height:1">${r.icon}</div>
+            <div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.85);font-family:var(--font-head);letter-spacing:.5px">${r.name}</div>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div id="profile-name-display" onclick="editName()" style="cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:26px;font-weight:900;color:#fff;font-family:var(--font-head);line-height:1">${appData.name || "Chưa đặt tên"}</span>
+              <span style="font-size:14px;opacity:.6">✏️</span>
+            </div>
+            <div style="font-size:12px;color:rgba(255,255,255,.6)">Cấp ${p.lv} · ${appData.xp.toLocaleString()} điểm</div>
+          </div>
+        </div>
+        <!-- XP progress -->
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:11px;color:rgba(255,255,255,.6)">Cấp ${p.lv} → Cấp ${p.lv+1}</span>
+            <span style="font-size:11px;font-weight:700;color:#fff;font-family:var(--font-head)">${p.xpIn} / ${p.need}</span>
+          </div>
+          <div style="height:7px;background:rgba(255,255,255,.2);border-radius:20px;overflow:hidden">
+            <div style="height:100%;width:${p.pct}%;background:rgba(255,255,255,.85);border-radius:20px;transition:width .8s ease"></div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.55)">${nextLabel}</div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
+      ${[
+        {ic:"🔥", v: appData.streak || 0, l: "Streak"},
+        {ic:"🎯", v: acc + "%", l: "Chính xác"},
+        {ic:"📚", v: appData.totalPlayed, l: "Lượt chơi"},
+        {ic:"🏅", v: achDone + "/" + ACHIEVEMENTS.length, l: "Thành tựu"},
+      ].map(({ic,v,l}) => `
+        <div class="stat-tile">
+          <div class="si">${ic}</div>
+          <div class="sv">${v}</div>
+          <div class="sl">${l}</div>
+        </div>`).join("")}
+    </div>
+
+    <!-- Subject performance -->
+    ${rows.length ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="sec-hd"><span class="sec-label">Hiệu Suất Môn Học</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${rows.map(({s, ss, a}) => {
+          const col = a >= 70 ? "#059669" : a >= 40 ? "#d97706" : "#dc2626";
+          const bg  = a >= 70 ? "#d1fae5" : a >= 40 ? "#fef3c7" : "#fee2e2";
+          return `<div style="display:flex;align-items:center;gap:12px">
+            <div style="width:40px;height:40px;border-radius:11px;background:${s.border}55;border:1.5px solid ${s.border};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${s.icon}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                <span style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--font-head)">${s.name}</span>
+                <span style="font-size:12px;font-weight:800;color:${col};background:${bg};padding:2px 9px;border-radius:6px;font-family:var(--font-head)">${a}%</span>
+              </div>
+              <div class="xp-track" style="height:5px">
+                <div class="xp-fill" style="width:${a}%;background:linear-gradient(90deg,${s.color}77,${s.color})"></div>
+              </div>
+              <div style="font-size:11px;color:var(--text3);margin-top:3px">${ss.played} lượt · ${ss.correct} câu đúng</div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>` : ""}
+
+    <!-- Ranks -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="sec-hd"><span class="sec-label">Bảng Xếp Hạng</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${RANKS.map(rk => {
+          const unlocked = appData.xp >= rk.min;
+          const isCurrent = r.name === rk.name;
+          return `<div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;
+            background:${isCurrent ? rk.bg : unlocked ? rk.bg + "88" : "var(--bg3)"};
+            border:2px solid ${isCurrent ? rk.color : unlocked ? rk.color + "44" : "var(--border)"};
+            ${isCurrent ? "box-shadow:0 2px 12px " + rk.color + "33;" : ""}">
+            <span style="font-size:28px;${unlocked ? "" : "filter:grayscale(1);opacity:.4"}">${rk.icon}</span>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:800;color:${unlocked ? rk.color : "var(--text3)"};font-family:var(--font-head)">${rk.name} ${isCurrent ? "← bạn" : ""}</div>
+              <div style="font-size:11px;color:var(--text3)">${rk.min.toLocaleString()}+ điểm</div>
+            </div>
+            ${unlocked ? `<span style="color:#059669;font-weight:700;font-size:16px">✓</span>` : `<span style="font-size:13px;color:var(--text3)">${(rk.min - appData.xp).toLocaleString()} điểm nữa</span>`}
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="card" style="border-color:#fca5a5;background:#fff5f5">
+      <div class="sec-hd"><span class="sec-label" style="color:#dc2626">Vùng Nguy Hiểm</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text)">Xóa toàn bộ dữ liệu</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">Không thể hoàn tác sau khi xóa</div>
+        </div>
+        <button onclick="resetData()" class="btn btn-danger" style="font-size:13px;padding:9px 18px">🗑 Xóa Dữ Liệu</button>
+      </div>
+    </div>`;
+}
+
+
+/* ══════ ACHIEVEMENTS ══════ */
+const ACHIEVEMENTS = [
+  {id:"first_quiz",icon:"🎯",name:"Bước Đầu",desc:"Hoàn thành lần đầu",color:"#4f46e5",cat:"Khởi đầu",check:d=>d.totalPlayed>=1},
+  {id:"first_perfect",icon:"⭐",name:"Hoàn Hảo",desc:"Đúng 100% một lần",color:"#d97706",cat:"Khởi đầu",check:d=>d.history.some(h=>h.pct===100)},
+  {id:"first_combo",icon:"🔥",name:"Combo Đầu",desc:"Đạt combo ×3+",color:"#ea580c",cat:"Khởi đầu",check:d=>d.maxCombo>=3},
+  {id:"streak3",icon:"🌟",name:"3 Ngày",desc:"Streak 3 ngày",color:"#d97706",cat:"Streak",check:d=>d.streak>=3},
+  {id:"streak7",icon:"🔥",name:"Tuần Lửa",desc:"Streak 7 ngày",color:"#ea580c",cat:"Streak",check:d=>d.streak>=7},
+  {id:"streak30",icon:"💥",name:"Tháng Bất Bại",desc:"Streak 30 ngày",color:"#be185d",cat:"Streak",check:d=>d.streak>=30},
+  {id:"xp100",icon:"💫",name:"Tia Sáng",desc:"Tích luỹ 100 điểm",color:"#7c3aed",cat:"Điểm kinh nghiệm",check:d=>d.xp>=100},
+  {id:"xp500",icon:"⚡",name:"Năng Lượng",desc:"Tích luỹ 500 điểm",color:"#0284c7",cat:"Điểm kinh nghiệm",check:d=>d.xp>=500},
+  {id:"xp2000",icon:"🌙",name:"Chiến Binh",desc:"Tích luỹ 2.000 điểm",color:"#6d28d9",cat:"Điểm kinh nghiệm",check:d=>d.xp>=2000},
+  {id:"xp5000",icon:"🔮",name:"Huyền Thoại",desc:"Tích luỹ 5.000 điểm",color:"#be185d",cat:"Điểm kinh nghiệm",check:d=>d.xp>=5000},
+  {id:"acc80",icon:"🎯",name:"Thiện Xạ",desc:"Chính xác ≥ 80%",color:"#059669",cat:"Độ Chính Xác",check:d=>d.totalPlayed>=3&&d.totalCorrect/(d.totalPlayed*5)>=0.8},
+  {id:"acc95",icon:"🏹",name:"Bắn Tỉa",desc:"Chính xác ≥ 95%",color:"#16a34a",cat:"Độ Chính Xác",check:d=>d.totalPlayed>=5&&d.totalCorrect/(d.totalPlayed*5)>=0.95},
+  {id:"perfect5",icon:"💎",name:"Kim Cương",desc:"5 lần đạt 100%",color:"#0369a1",cat:"Độ Chính Xác",check:d=>d.history.filter(h=>h.pct===100).length>=5},
+  {id:"play10",icon:"📚",name:"Học Trò",desc:"Chơi 10 lượt",color:"#4f46e5",cat:"Lượt Chơi",check:d=>d.totalPlayed>=10},
+  {id:"play50",icon:"📖",name:"Siêng Năng",desc:"Chơi 50 lượt",color:"#0369a1",cat:"Lượt Chơi",check:d=>d.totalPlayed>=50},
+  {id:"play100",icon:"🏆",name:"Vô Địch",desc:"Chơi 100 lượt",color:"#d97706",cat:"Lượt Chơi",check:d=>d.totalPlayed>=100},
+  {id:"correct100",icon:"✅",name:"100 Đúng",desc:"Đúng 100 câu",color:"#059669",cat:"Lượt Chơi",check:d=>d.totalCorrect>=100},
+  {id:"all_subjects",icon:"🌈",name:"Đa Tài",desc:"Chơi cả 8 môn",color:"#db2777",cat:"Môn học",check:d=>Object.keys(d.subjectStats).length>=8},
+  {id:"all_grades",icon:"🎓",name:"Toàn Trường",desc:"Đủ 7 lớp (1 môn)",color:"#7c3aed",cat:"Môn học",check:d=>Object.values(d.subjectStats).some(s=>Object.keys(s.byGrade||{}).length>=7)},
+  {id:"math_master",icon:"📐",name:"Thần Toán",desc:"Toán ≥ 90%",color:"#4f46e5",cat:"Môn học",check:d=>{const s=d.subjectStats.toan;return s&&s.played>=3&&s.correct/(s.played*5)>=0.9}},
+  {id:"eng_master",icon:"🌐",name:"English Pro",desc:"Anh ≥ 90%",color:"#7c3aed",cat:"Môn học",check:d=>{const s=d.subjectStats.tienganh;return s&&s.played>=3&&s.correct/(s.played*5)>=0.9}},
+  {id:"combo5",icon:"⚡",name:"Sấm Sét",desc:"Combo ×5",color:"#d97706",cat:"Combo",check:d=>d.maxCombo>=5},
+  {id:"combo10",icon:"🌪",name:"Lốc Xoáy",desc:"Combo ×10",color:"#ea580c",cat:"Combo",check:d=>d.maxCombo>=10},
+];
+
+function checkAch() {
+  if (!appData.unlockedAchievements) appData.unlockedAchievements = [];
+  const newOnes = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!appData.unlockedAchievements.includes(a.id)) {
+      try { if (a.check(appData)) { appData.unlockedAchievements.push(a.id); newOnes.push(a); } } catch (e) {}
+    }
+  }
+  if (newOnes.length) { save(); showAchUnlock(newOnes); }
+}
+
+let achQ = [], achBusy = false;
+function showAchUnlock(achs) { achQ.push(...achs); if (!achBusy) nextAch(); }
+function nextAch() {
+  if (!achQ.length) { achBusy = false; return; }
+  achBusy = true;
+  const a = achQ.shift();
+  document.getElementById("ach-popup-content").innerHTML = `
+    <div style="background:linear-gradient(135deg,${a.color}15,#fff);border:2px solid ${a.color}44;border-radius:18px;padding:16px 22px;display:flex;align-items:center;gap:14px;min-width:280px;max-width:360px;box-shadow:var(--shadow-lg)">
+      <div style="font-size:44px">${a.icon}</div>
+      <div>
+        <div style="font-size:10px;color:${a.color};text-transform:uppercase;letter-spacing:2px;margin-bottom:3px;font-weight:800;font-family:var(--font-head)">🏅 Mở Khóa!</div>
+        <div style="font-size:20px;font-weight:900;color:var(--text);font-family:var(--font-head)">${a.name}</div>
+        <div style="font-size:13px;color:var(--text2)">${a.desc}</div>
+      </div>
+    </div>`;
+  document.getElementById("ach-overlay").classList.add("show");
+  setTimeout(() => { document.getElementById("ach-overlay").classList.remove("show"); setTimeout(nextAch, 350); }, 2800);
+}
+
+function renderAch() {
+  if (!appData.unlockedAchievements) appData.unlockedAchievements = [];
+  const ul = appData.unlockedAchievements, done = ul.length, total = ACHIEVEMENTS.length, pct = Math.round(done / total * 100);
+  const cats = {}; for (const a of ACHIEVEMENTS) { if (!cats[a.cat]) cats[a.cat] = []; cats[a.cat].push(a); }
+  const CC = {"Khởi đầu":"#4f46e5","Streak":"#ea580c","Điểm kinh nghiệm":"#7c3aed","Độ Chính Xác":"#059669","Lượt Chơi":"#d97706","Môn học":"#db2777","Combo":"#dc2626"};
+  document.getElementById("achievements-content").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:14px">
+      <div>
+        <div style="font-size:34px;font-weight:900;color:var(--text);font-family:var(--font-head)">🏅 Thành Tựu</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:6px">Mở khóa <b style="color:var(--accent);font-family:var(--font-head)">${done}</b> / ${total}</div>
+      </div>
+      <div class="card" style="text-align:center;padding:16px 26px;min-width:140px">
+        <div style="font-size:40px;font-weight:900;color:var(--accent);line-height:1;font-family:var(--font-head)">${pct}%</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">hoàn thành</div>
+        <div class="xp-track" style="margin-top:10px;height:6px"><div class="xp-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--accent-bg),var(--accent))"></div></div>
+      </div>
+    </div>
+    ${Object.entries(cats).map(([cat, achs]) => {
+      const cd = achs.filter(a => ul.includes(a.id)).length, cc = CC[cat] || "var(--accent)";
+      return `<div style="margin-bottom:32px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:15px">
+          <div style="height:3px;width:20px;background:${cc};border-radius:3px"></div>
+          <span style="font-size:11px;font-weight:800;color:${cc};text-transform:uppercase;letter-spacing:2px;font-family:var(--font-head)">${cat}</span>
+          <span style="font-size:11px;color:var(--text3)">${cd}/${achs.length}</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <div class="ach-grid">
+          ${achs.map(a => {
+            const ok = ul.includes(a.id);
+            return `<div style="background:${ok?`linear-gradient(135deg,${a.color}10,#fff)`:"var(--bg3)"};border:2px solid ${ok?a.color+"44":"var(--border)"};border-radius:16px;padding:20px 14px;text-align:center;opacity:${ok?1:.4};filter:${ok?"none":"grayscale(1)"};position:relative;transition:transform .18s,box-shadow .18s;box-shadow:${ok?"var(--shadow)":"none"}"
+              onmouseover="${ok?"this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-md)'":""}"
+              onmouseout="${ok?"this.style.transform='';this.style.boxShadow='var(--shadow)'":""}">
+              ${ok ? `<div style="position:absolute;top:9px;right:11px;background:${a.color}18;border:1.5px solid ${a.color}44;border-radius:20px;padding:2px 8px;font-size:10px;color:${a.color};font-weight:800;font-family:var(--font-head)">✓</div>` : ""}
+              <div style="font-size:36px;margin-bottom:8px">${ok ? a.icon : "🔒"}</div>
+              <div style="font-size:14px;font-weight:900;color:${ok?"var(--text)":"var(--text3)"};font-family:var(--font-head);line-height:1.2;margin-bottom:4px">${a.name}</div>
+              <div style="font-size:11px;color:${ok?"var(--text2)":"var(--text3)"};line-height:1.45">${a.desc}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    }).join("")}`;
+}
+
+/* ══════ RESET ══════ */
+function resetData() {
+  const existing = document.getElementById("reset-confirm-bar");
+  if (existing) { existing.remove(); return; }
+  const bar = document.createElement("div");
+  bar.id = "reset-confirm-bar";
+  bar.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#1f2937;border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,.35);animation:slideRight .25s ease";
+  const msg = document.createElement("span");
+  msg.style.cssText = "color:#f9fafb;font-size:14px;font-weight:600;font-family:var(--font-head)";
+  msg.textContent = "Xóa toàn bộ dữ liệu?";
+  const btnOk = document.createElement("button");
+  btnOk.style.cssText = "background:#dc2626;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-head)";
+  btnOk.textContent = "Xóa";
+  btnOk.onclick = doReset;
+  const btnNo = document.createElement("button");
+  btnNo.style.cssText = "background:#374151;color:#d1d5db;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer";
+  btnNo.textContent = "Huỷ";
+  btnNo.onclick = () => bar.remove();
+  bar.appendChild(msg);
+  bar.appendChild(btnOk);
+  bar.appendChild(btnNo);
+  document.body.appendChild(bar);
+  setTimeout(() => { if (bar.parentNode) bar.remove(); }, 5000);
+}
+
+function doReset() {
+  const bar = document.getElementById("reset-confirm-bar");
+  if (bar) bar.remove();
+  appData = { xp:0, totalCorrect:0, totalPlayed:0, streak:0, lastPlayDate:null, name:"", subjectStats:{}, weeklyData:[], history:[], unlockedAchievements:[], maxCombo:0, dailyReward:{} };
+  save(); showScreen('home');
+  toast("🗑 Đã xóa dữ liệu", "#dc2626", "#fee2e2", "#fca5a5");
+}
+
+window.addEventListener("beforeunload", () => saveSessionXP());
+showScreen("home");
+</script>
+</body>
+</html>
